@@ -413,7 +413,7 @@ function load(){
     DB.css=o.css.map(function(c){return {id:+c.id,fecha:c.fecha,t4:+c.t400_s,t2:+c.t200_s,css:+c.css_s,notas:c.notas}});
     DB.act=o.act.map(function(a){return {id:+a.id,fecha:a.fecha,dep:a.deporte,nombre:a.nombre||"",d:num(a.distancia_m)||0,t:num(a.duracion_s)||0,des:num(a.desnivel_m)||0,pace:num(a.ritmo_s_km),vel:num(a.vel_kmh),fe:num(a.esfuerzo),fc:num(a.fc_media),w:num(a.potencia_media)}});
     DB.rplan=o.rplan.map(function(p){return {semana:+p.semana,ini:p.ini,fin:p.fin,fase:p.fase,etiqueta:p.etiqueta,martes:p.martes,viernes:p.viernes,domingo:p.domingo,km:num(p.km_plan)||0,bici:p.bici_txt,h:num(p.bici_h_plan)||0}});
-    loaded=true;hideGate();
+    loaded=true;hideGate();window.__diarioAct=DB.act;window.dispatchEvent(new Event("diario-datos"));
     var n=new Date();$("#sync-t").textContent="Actualizado "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
     renderAll();
   }).catch(function(e){
@@ -1063,7 +1063,8 @@ function sessHTML(s,key){
     const k=s.blocks.filter(b=>typeof b[2]==='number'&&b[5]==='km').reduce((a,b)=>a+b[2],0);
     tot=k?fk(k)+' km':fm(m)+' m';
   }
-  const chk=key?'<label class="chk"><input type="checkbox" class="done" data-k="'+key+'"> hecha</label>':'';
+  const sp=s.kind==='swim'?'Natacion':s.kind==='run'?'Carrera':(/^Fuerza/.test(s.name)?'Fuerza':'Bici');
+  const chk=key?'<label class="chk"><input type="checkbox" class="done" data-k="'+key+'" data-sp="'+sp+'"> hecha</label>':'';
   return '<div class="sess '+s.kind+'"><div class="sh"><span>'+s.name+'</span>'+chk+'<span class="tot">'+tot+'</span></div>'+s.blocks.map(blockHTML).join('')+'</div>';
 }
 const freeS=(t,name)=>({kind:'free',name:name||'Libre',blocks:[],free:t});
@@ -1162,6 +1163,13 @@ ROOT.querySelectorAll('.done').forEach(c=>{
   c.checked=store(c.dataset.k)==='1';
   c.addEventListener('change',()=>store(c.dataset.k,c.checked?'1':'0'));
 });
+/* marca sola como hecha la sesión si hay una actividad de ese deporte ese día */
+function autoMark(){const act=window.__diarioAct;if(!act)return;
+  ROOT.querySelectorAll('.done').forEach(c=>{const m=c.dataset.k.match(/^s(\d+)-(\d+)-/);if(!m)return;
+    const d=addDays(START,7*(+m[1]-1)+(+m[2]));
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(act.some(a=>a.fecha===key&&a.dep===c.dataset.sp)){c.checked=true;c.parentNode.title='Detectada en Strava'}})}
+window.addEventListener('diario-datos',autoMark);autoMark();
 
 function parse(s){const m=String(s).trim().match(/^(\d+):(\d{1,2})$/);return m?parseInt(m[1],10)*60+parseInt(m[2],10):null}
 function fmt(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
