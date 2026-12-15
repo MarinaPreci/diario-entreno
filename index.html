@@ -62,6 +62,18 @@ section.view{display:none}
 section.view.on{display:block}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .panel+.panel{margin-top:16px}
+.rsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.rscard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rscard h3{font-size:1.05rem;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rscard p{margin:0;font-size:1.02rem;line-height:1.4}
+.rskey{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.rskey.ok{border-left-color:var(--good)}.rskey.al{border-left-color:var(--bad)}
+.rskey h2{font-size:1.15rem;margin:0 0 6px}.rskey ul{margin:0;padding-left:20px}.rskey li{margin:4px 0;font-size:1.02rem;line-height:1.4}
+details.mas{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+details.mas>summary{padding:13px 16px;cursor:pointer;font-weight:700;font-size:1.02rem}
+details.mas[open]>summary{border-bottom:1px solid var(--line)}
+details.mas>.panel{border:0;border-radius:0;margin-top:0}
+details.mas>.kpis{padding:14px 14px 0;margin-bottom:0}
 .panel h2{font-size:1.15rem;margin-bottom:2px}
 .panel .hint{color:var(--muted);font-size:.9rem;margin:0 0 10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
@@ -171,14 +183,25 @@ textarea{min-height:64px;resize:vertical}
     </section>
 
     <section class="view" id="v-analisis" aria-labelledby="tab-analisis">
+      <div id="rs"></div>
+      <details class="mas"><summary>Cumplimiento y carga</summary>
       <div class="kpis" id="a-kpis"></div>
       <div class="panel"><h2>Cumplimiento del plan</h2><p class="hint">Sesiones hechas frente a las del plan, y kilómetros de carrera. Cuenta de lunes a domingo; las sesiones de más no suman.</p><div id="a-comp"></div></div>
       <div class="panel"><h2>Forma y fatiga</h2><p class="hint">Calculado con el esfuerzo de Strava de cada actividad. Forma: media de las últimas 6 semanas. Fatiga: media de la última semana. Cuando la fatiga supera a la forma estás cargada; con la fatiga por debajo, llegas fresca.</p><div class="chart" id="a-load"></div><div class="legend" id="a-load-lg"></div><p class="hint" id="a-load-note" style="margin-top:8px"></p></div>
+      </details>
+      <details class="mas"><summary>Carrera: 5K y eficiencia</summary>
       <div class="panel"><h2>Predicción del 5K</h2><p class="hint">Fórmula de Riegel (tiempo × (distancia nueva / distancia)<sup>1,06</sup>). Sirve si la marca es de una carrera a tope y reciente.</p><div id="a-pred"></div></div>
       <div class="panel"><h2>Eficiencia aérobica</h2><p class="hint">Metros por minuto por cada pulsación media, en rodajes de 8 km o más. Si sube con las semanas, corres más rápido con el mismo pulso. Las cuestas y el calor la mueven, así que mira la tendencia y no cada punto.</p><div class="chart" id="a-eff"></div><p class="hint" id="a-eff-note" style="margin-top:8px"></p></div>
+      </details>
+      <details class="mas"><summary>Bici</summary>
       <div class="panel"><h2>Bici: carga y ritmo</h2><p class="hint">Horas y desnivel por semana. Los vatios son solo de salidas con potenciómetro; en la bici de montaña Strava estima y no se cuentan. La velocidad depende mucho del terreno, así que fíate más de los vatios y del pulso.</p><div class="kpis" id="ab-kpis"></div><div class="chart" id="ab-h"></div><div class="legend" id="ab-h-lg"></div><div id="ab-t" style="margin-top:12px"></div><p class="hint" id="ab-note" style="margin-top:8px"></p></div>
+      </details>
+      <details class="mas"><summary>Natación</summary>
       <div class="panel"><h2>Natación: ritmo y tests</h2><p class="hint">Ritmo medio de cada sesión, metros por semana y evolución de tu CSS frente al objetivo de 1:40 por 100 m.</p><div class="kpis" id="an-kpis"></div><div class="chart" id="an-pace"></div><div class="legend" id="an-pace-lg"></div><div class="chart" id="an-m" style="margin-top:14px"></div><div id="an-css" style="margin-top:12px"></div><p class="hint" id="an-note" style="margin-top:8px"></p></div>
+      </details>
+      <details class="mas"><summary>Sueño y HRV</summary>
       <div class="panel"><h2>Recuperación: sueño y HRV</h2><p class="hint">Datos de Garmin Connect. La duración y la puntuación del sueño son exactas; la HRV nocturna está leída de la gráfica de Garmin y es aproximada (±2 ms). Para actualizarlo, pídeme «lee el Garmin».</p><div class="kpis" id="rc-kpis"></div><p class="hint" id="rc-note" style="margin:6px 0 10px"></p><div class="chart" id="rc-sleep"></div><div class="legend" id="rc-sleep-lg"></div><div class="chart" id="rc-hrv" style="margin-top:14px"></div><div class="legend" id="rc-hrv-lg"></div></div>
+      </details>
     </section>
 
     <section class="view" id="v-resumen" aria-labelledby="tab-resumen">
@@ -836,11 +859,44 @@ function renderAnalisis(){
   sel.onchange=calc;inp.oninput=calc;calc();
   renderAnalisis2();
   renderRecup();
+  renderResumen();
   /* eficiencia */
   var ef=runs.filter(function(a){return a.d>=8000&&a.pace&&a.fc}).map(function(a){return {x:pd(a.fecha),y:Math.round(60000/a.pace/a.fc*100),a:a}});
   numChart($("#a-eff"),[{name:"Eficiencia",color:getComputedStyle(document.documentElement).getPropertyValue("--c3").trim(),dots:true,pts:ef.map(function(e){return {x:e.x,y:e.y,tip:"<b>"+esc(fdate(e.a.fecha))+"</b><br>"+pace(e.a.pace)+" por km · "+e.a.fc+" lpm<br>"+f2(e.y/100)+" m/min por lpm"}})}],{label:"Eficiencia aeróbica de cada rodaje",empty:"Aún no hay rodajes con pulso medio.",fmt:function(v){return f2(v/100)},zero:false});
   var half=ef.length>=6?Math.floor(ef.length/2):0;
   $("#a-eff-note").textContent=ef.length?(half?"Media de los "+half+" primeros rodajes: "+f2(mean(ef.slice(0,half).map(function(e){return e.y}))/100)+". Media de los "+(ef.length-half)+" últimos: "+f2(mean(ef.slice(half).map(function(e){return e.y}))/100)+".":"Hacen falta al menos 6 rodajes con pulso para ver la tendencia."):"";
+}
+function renderResumen(){
+  var el=$("#rs");if(!el)return;
+  var tl=weekAgg(),ci=curIdx(tl),w=tl[ci],td=today(),dow=(td.getDay()+6)%7;
+  function hmn(m){m=Math.round(m);return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")}
+  function avg(a){return a.length?a.reduce(function(t,x){return t+x},0)/a.length:null}
+  var P={good:"Bien",warn:"Atención",bad:"Alerta"},cards=[],key=[],worst=0;
+  function card(t,st,txt){cards.push('<div class="rscard"><h3>'+t+'<span class="pill '+st+'">'+P[st]+"</span></h3><p>"+txt+"</p></div>");worst=Math.max(worst,st==="bad"?2:st==="warn"?1:0)}
+  /* sueño y recuperación */
+  var R=DB.rec.slice().sort(function(a,b){return a.fecha<b.fecha?-1:1});
+  if(R.length){
+    var r14=R.slice(-14),dur=avg(r14.map(function(r){return r.d}).filter(Boolean)),nec=avg(r14.map(function(r){return r.n}).filter(Boolean));
+    var hv=R.filter(function(r){return r.hrv}),a3=avg(hv.slice(-3).map(function(r){return r.hrv})),ap=avg(hv.slice(-17,-3).map(function(r){return r.hrv})),dp=(a3!=null&&ap)?(a3-ap)/ap:null;
+    var st=(dp!=null&&dp<=-.08)||dur<390?"bad":(nec-dur>60?"warn":"good");
+    card("Sueño y recuperación",st,"Duermes "+hmn(dur)+" de media y necesitas "+hmn(nec)+"."+(dp==null?"":" Tu HRV está un "+Math.abs(Math.round(dp*100))+" % "+(dp<0?"por debajo":"por encima")+" de tu media."));
+    if(dp!=null&&dp<=-.08)key.push("<b>Recuperación baja.</b> Duerme todo lo que puedas. Si hoy duermes menos de 6 h, cambia las series por un rodaje suave.");
+    else if(nec-dur>60)key.push("<b>Duermes menos de lo que necesitas.</b> Acostarte una hora antes te da más que cualquier ajuste del plan.");
+  }else card("Sueño y recuperación","warn","Aún no hay datos. Pídeme «lee el Garmin».");
+  /* carrera */
+  var runs=DB.act.filter(function(a){return a.dep==="Carrera"}).map(function(a){return a.fecha}).sort(),lr=runs.length?runs[runs.length-1]:null,ds=lr?Math.floor((td-pd(lr))/864e5):null;
+  var rk=g(w,"Carrera").m/1000,pk=w.pkm||0,sr=ds==null?"warn":ds>=10?"bad":ds>=6?"warn":"good";
+  card("Carrera",sr,(ds==null?"Aún no hay carreras.":ds===0?"Has corrido hoy.":"Última carrera hace "+ds+(ds===1?" día.":" días."))+(pk?" Esta semana: "+Math.round(rk)+" de "+pk+" km.":""));
+  if(sr!=="good"&&ds!=null)key.push("<b>Hace "+ds+" días que no corres.</b> Vuelve con rodajes suaves y no subas de golpe los kilómetros.");
+  /* natación */
+  var sn=g(w,"Natacion"),ss=sn.n>=2?"good":sn.n===1?(dow<=3?"good":"warn"):(dow===0?"good":dow<=2?"warn":"bad");
+  card("Natación",ss,"Esta semana: "+sn.n+" de 2 sesiones"+(sn.m?" ("+fm(sn.m)+" m)":"")+".");
+  /* bici */
+  var bh=g(w,"Bici").s/3600,ph=w.ph||0,sb=(ph&&bh<ph*((dow+1)/7)*.5)?"warn":"good";
+  card("Bici",sb,"Esta semana: "+hmn(bh*60)+(ph?" de "+hmn(ph*60):"")+".");
+  var head=worst>=2?"al":worst===1?"":"ok";
+  if(!key.length)key.push("Vas bien. Sigue el plan de la semana.");
+  el.innerHTML='<div class="rskey '+head+'"><h2>Lo más importante ahora</h2><ul>'+key.slice(0,2).map(function(k){return "<li>"+k+"</li>"}).join("")+'</ul></div><div class="rsgrid">'+cards.join("")+'</div><p class="hint" style="margin:0 0 4px">Abajo tienes el detalle de cada tema, por si quieres ver las gráficas.</p>';
 }
 function renderRecup(){
   var cs=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()},R=DB.rec.slice().sort(function(a,b){return a.fecha<b.fecha?-1:1});
