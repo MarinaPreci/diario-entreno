@@ -117,7 +117,6 @@ textarea{min-height:64px;resize:vertical}
 .ps .m{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .gate{background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:none}
 .gate.on{display:block}
-.gate.login{background:var(--surface);border-color:var(--line)}
 .gate b{font-family:var(--f-display)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:90vw}
 .toast.on{display:block}
@@ -133,7 +132,7 @@ textarea{min-height:64px;resize:vertical}
       <h1>Diario de entrenamiento</h1>
       <div class="sub">5K el 21 de marzo (21:15) · XIV Half Triatlón de Sevilla el 2 de mayo de 2027</div>
     </div>
-    <div class="sync"><span id="sync-t">Sin cargar</span><button class="btn ghost small" id="reload" type="button">Recargar</button><button class="btn ghost small" id="logout" type="button" hidden>Salir</button></div>
+    <div class="sync"><span id="sync-t">Sin cargar</span><button class="btn ghost small" id="reload" type="button">Recargar</button></div>
   </header>
 
   <div class="gate" id="gate" role="status"></div>
@@ -380,18 +379,8 @@ function textOf(res){var p=res&&res.payload;
   if(p&&typeof p.result==="string")return p.result;
   if(res&&res.content){for(var i=0;i<res.content.length;i++){if(res.content[i].type==="text")return res.content[i].text}}
   return "";}
-var SB="https://uzgzghrvckyxxbecwqlf.supabase.co",KEY="sb_publishable_Ixy_DXs194sBlfFZja8WUw_SOa4yLJo",SK="diario-sesion";
-var sess=null;
-function saveSess(x){sess=x;try{if(x)localStorage.setItem(SK,JSON.stringify(x));else localStorage.removeItem(SK)}catch(e){}}
-function readSess(){try{return JSON.parse(localStorage.getItem(SK)||"null")}catch(e){return null}}
-function authCall(path,body){return fetch(SB+"/auth/v1/"+path,{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error_description||j.msg||j.message||"Error");e.code=j.error_code||j.error||"auth";throw e}return j})})}
-function toSess(j){return {access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000}}
-function token(){
-  if(!sess)return Promise.reject({code:"no_session"});
-  if(Date.now()<sess.exp)return Promise.resolve(sess.access);
-  return authCall("token?grant_type=refresh_token",{refresh_token:sess.refresh}).then(function(j){saveSess(toSess(j));return sess.access}).catch(function(e){saveSess(null);throw {code:"no_session"}})}
-function run(path){return token().then(function(t){return fetch(SB+"/rest/v1/"+path,{headers:{"apikey":KEY,"Authorization":"Bearer "+t,"Accept":"application/json"}})}).then(function(r){
-  if(r.status===401){saveSess(null);throw {code:"no_session"}}
+var SB="https://uzgzghrvckyxxbecwqlf.supabase.co",KEY="sb_publishable_Ixy_DXs194sBlfFZja8WUw_SOa4yLJo";
+function run(path){return fetch(SB+"/rest/v1/"+path,{headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Accept":"application/json"}}).then(function(r){
   if(!r.ok)return r.text().then(function(x){throw {code:"tool_error",message:x}});
   return r.json()})}
 
@@ -429,7 +418,6 @@ function load(){
     renderAll();
   }).catch(function(e){
     $("#sync-t").textContent=loaded?"Sin conexión (datos antiguos)":"Sin cargar";
-    if(e&&e.code==="no_session"){showLogin();return}
     showGate(explain(e));
     if(!loaded)renderAll();
   }).then(function(){$("#reload").disabled=false});
@@ -905,25 +893,12 @@ function renderAll(){renderSemana();renderResumen();renderCarrera();renderBici()
 
 $$("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-v"))})});
 window.addEventListener("hashchange",function(){go(location.hash.replace("#",""))});
-$("#reload").addEventListener("click",function(){if(sess)load()});
-$("#logout").addEventListener("click",function(){saveSess(null);loaded=false;DB={semanas:[],plan:[],ses:[],ser:[],css:[],act:[],rplan:[]};renderAll();showLogin()});
+$("#reload").addEventListener("click",function(){load()});
 var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){VIEWS.forEach(function(v){if($("#v-"+v).classList.contains("on"))renderVisible(v)})},150)});
 
 /* ---------- arranque ---------- */
 go(location.hash.replace("#",""));renderAll();
-function showLogin(){
-  $("#logout").hidden=true;$("#sync-t").textContent="Sin sesión";
-  $("#gate").classList.add("login");showGate('<form id="lf" style="display:grid;gap:10px;max-width:340px"><b>Entra para ver tu diario</b><label for="lf-e">Correo</label><input id="lf-e" type="email" autocomplete="username" required style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><label for="lf-p">Contraseña</label><input id="lf-p" type="password" autocomplete="current-password" minlength="6" required style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" id="lf-go">Entrar</button><button class="btn ghost" type="button" id="lf-new">Crear cuenta</button></div><span id="lf-m" role="alert"></span></form>');
-  function msg(t){$("#lf-m").textContent=t}
-  function creds(){return {email:$("#lf-e").value.trim(),password:$("#lf-p").value}}
-  function human(e){var c=e&&e.code;if(c==="invalid_credentials")return "Correo o contraseña incorrectos.";if(c==="email_not_confirmed")return "Falta confirmar el correo.";if(c==="user_already_exists")return "Esa cuenta ya existe: pulsa Entrar.";if(c==="weak_password")return "La contraseña es demasiado débil: usa al menos 8 caracteres.";return (e&&e.message)||"No se pudo entrar."}
-  $("#lf").addEventListener("submit",function(ev){ev.preventDefault();msg("Entrando…");
-    authCall("token?grant_type=password",creds()).then(function(j){saveSess(toSess(j));start()}).catch(function(e){msg(human(e))})});
-  $("#lf-new").addEventListener("click",function(){var c=creds();if(!c.email||c.password.length<6){msg("Escribe correo y una contraseña de 8 caracteres o más.");return}msg("Creando cuenta…");
-    authCall("signup",c).then(function(j){msg(j.access_token?"Cuenta creada.":"Cuenta creada. Avísame para activarla y vuelve aquí a pulsar Entrar.");if(j.access_token){saveSess(toSess(j));start()}}).catch(function(e){msg(human(e))})})}
-function start(){hideGate();$("#logout").hidden=false;load()}
-sess=readSess();
-if(sess)start();else showLogin();
+load();
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 })();
 
