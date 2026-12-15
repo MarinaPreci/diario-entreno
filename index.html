@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diario de entrenamiento</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e99">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: carril de piscina. Fondo azulado frío, tinta verde-azulada, acento agua; dos colores de datos (agua y ámbar).
+   Una sola licencia gráfica: la cuerda de calle en la cabecera. Resto sobrio: números tabulares y tablas legibles. */
+:root{
+  --bg:#f1f6f7; --surface:#ffffff; --ink:#10262e; --muted:#566f78; --line:#d3e0e3; --soft:#e7f0f2;
+  --accent:#0b6e99; --accent-ink:#ffffff; --c1:#0b6e99; --c2:#cf7a14; --c3:#7a4fb5; --bar-plan:#c9dbe1;
+  --good:#1d7a44; --good-bg:#dff3e7; --warn:#9a5d06; --warn-bg:#fdecd0; --bad:#b3261e; --bad-bg:#fbe0dd;
+  --f-display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b181e; --surface:#12252e; --ink:#e5eff2; --muted:#93acb5; --line:#254350; --soft:#183039;
+    --accent:#4aa8d4; --accent-ink:#06202b; --c1:#3688bf; --c2:#cf8426; --c3:#9a78d0; --bar-plan:#2a4753;
+    --good:#58c98a; --good-bg:#16382a; --warn:#e5ad54; --warn-bg:#3d2f12; --bad:#f08a82; --bad-bg:#40201e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b181e; --surface:#12252e; --ink:#e5eff2; --muted:#93acb5; --line:#254350; --soft:#183039;
+  --accent:#4aa8d4; --accent-ink:#06202b; --c1:#3688bf; --c2:#cf8426; --c3:#9a78d0; --bar-plan:#2a4753;
+  --good:#58c98a; --good-bg:#16382a; --warn:#e5ad54; --warn-bg:#3d2f12; --bad:#f08a82; --bad-bg:#40201e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 56px}
+.rope{height:8px;background:repeating-linear-gradient(90deg,var(--c1) 0 26px,var(--c2) 26px 32px,var(--c1) 32px 58px,var(--surface) 58px 64px)}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:22px 0 14px}
+header.top h1{font-size:clamp(1.5rem,4.4vw,2.2rem);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+header.top .sub{color:var(--muted);margin-top:4px}
+.sync{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:5px 10px;font-size:.88rem}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font-family:var(--f-display);font-weight:700;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding-top:20px}
+section.view{display:none}
+section.view.on{display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-size:1.15rem;margin-bottom:2px}
+.panel .hint{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.6rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:.86rem}
+ul.read{margin:8px 0 0;padding-left:20px}
+ul.read li{margin:6px 0}
+.chart{width:100%;min-height:120px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.empty{color:var(--muted);padding:18px 0;margin:0}
+.svg-t{fill:var(--muted);font:12px var(--f-body)}
+.svg-t.ink{fill:var(--ink)}
+.grid{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 10px;font-size:.86rem;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+.tablewrap>table{min-width:540px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-family:var(--f-display);font-weight:700;font-size:.82rem;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.sess{cursor:pointer}
+tr.sess:hover td{background:var(--soft)}
+tr.det td{background:var(--bg)}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neutral{background:var(--soft);color:var(--muted)}
+.form{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:.86rem;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.srow{display:grid;grid-template-columns:minmax(120px,1.6fr) repeat(4,minmax(64px,1fr)) 64px 34px;gap:6px;align-items:center;margin-bottom:6px;min-width:560px}
+.shead{font-size:.78rem;color:var(--muted);font-family:var(--f-display);font-weight:700}
+.s-pace{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.x{background:none;border:1px solid var(--line);border-radius:8px;color:var(--muted);height:34px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+.quick label.f{min-width:90px}
+.plan-ref{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:.9rem}
+.week{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin-bottom:12px}
+.week.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.week header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+.week h3{font-size:1.05rem}
+.week .d{color:var(--muted);font-size:.88rem}
+.ps{display:grid;grid-template-columns:70px 1fr auto;gap:8px 12px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.ps .code{font-family:var(--f-display);font-weight:700}
+.ps .txt{font-size:.9rem}
+.ps .m{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.gate{background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:none}
+.gate.on{display:block}
+.gate.login{background:var(--surface);border-color:var(--line)}
+.gate b{font-family:var(--f-display)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:90vw}
+.toast.on{display:block}
+.confirm{display:inline-flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:no-preference){.week,.kpi,.panel{transition:box-shadow .15s}}
+</style>
+</head>
+<body>
+<div class="rope" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Diario de entrenamiento</h1>
+      <div class="sub">5K el 21 de marzo (21:15) · XIV Half Triatlón de Sevilla el 2 de mayo de 2027</div>
+    </div>
+    <div class="sync"><span id="sync-t">Sin cargar</span><button class="btn ghost small" id="reload" type="button">Recargar</button><button class="btn ghost small" id="logout" type="button" hidden>Salir</button></div>
+  </header>
+
+  <div class="gate" id="gate" role="status"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-semana" data-v="semana" aria-selected="true">Semana</button>
+    <button role="tab" id="tab-resumen" data-v="resumen" aria-selected="false">Natación</button>
+    <button role="tab" id="tab-carrera" data-v="carrera" aria-selected="false">Carrera</button>
+    <button role="tab" id="tab-bici" data-v="bici" aria-selected="false">Bici</button>
+    <button role="tab" id="tab-analisis" data-v="analisis" aria-selected="false">Análisis</button>
+    <button role="tab" id="tab-plan" data-v="plan" aria-selected="false">Plan</button>
+    <button role="tab" id="tab-alim" data-v="alim" aria-selected="false">Pauta Elías</button>
+    <button role="tab" id="tab-dieta" data-v="dieta" aria-selected="false">Dieta propuesta</button>
+  </nav>
+
+  <main>
+    <section class="view on" id="v-semana" aria-labelledby="tab-semana">
+      <div class="kpis" id="s-kpis"></div>
+      <div class="panel"><h2>Cómo va la carga</h2><p class="hint">Lectura automática de lo importado de Strava. El esfuerzo es el índice de Strava (sin unidad).</p><ul class="read" id="s-read"></ul></div>
+      <div class="panel"><h2>Esfuerzo semanal por deporte</h2><p class="hint">Suma del esfuerzo de Strava de cada semana, de lunes a domingo. La fuerza no cuenta.</p><div class="chart" id="ch-load"></div><div class="legend" id="lg-load"></div></div>
+      <div class="panel"><h2>Últimas semanas</h2><div id="s-table"></div></div>
+    </section>
+
+    <section class="view" id="v-carrera" aria-labelledby="tab-carrera">
+      <div class="kpis" id="r-kpis"></div>
+      <div class="panel"><h2>Kilómetros por semana</h2><p class="hint">Barra ancha: plan de carrera de 14 semanas. Barra estrecha: kilómetros corridos. Antes del 14 de diciembre solo hay barra de lo corrido.</p><div class="chart" id="ch-runkm"></div><div class="legend" id="lg-runkm"></div></div>
+      <div class="panel"><h2>Ritmo de cada carrera</h2><p class="hint">Segundos por km. Arriba es más rápido. La línea punteada marca el objetivo de 4:15.</p><div class="chart" id="ch-runpace"></div><div class="legend" id="lg-runpace"></div></div>
+      <div class="panel"><h2>Plan de carrera</h2><p class="hint">Calidad el martes y el viernes, y larga suave el domingo. Ritmos en min/km.</p><div id="r-plan"></div></div>
+      <div class="panel"><h2>Últimas carreras</h2><div id="r-list"></div></div>
+    </section>
+
+    <section class="view" id="v-bici" aria-labelledby="tab-bici">
+      <div class="kpis" id="b-kpis"></div>
+      <div class="panel"><h2>Horas de bici por semana</h2><p class="hint">Barra ancha: horas del plan de bici, que es solo de curiosidad. Barra estrecha: horas pedaleadas.</p><div class="chart" id="ch-bikeh"></div><div class="legend" id="lg-bikeh"></div></div>
+      <div class="panel"><h2>Últimas salidas</h2><div id="b-list"></div></div>
+    </section>
+
+    <section class="view" id="v-analisis" aria-labelledby="tab-analisis">
+      <div class="kpis" id="a-kpis"></div>
+      <div class="panel"><h2>Cumplimiento del plan</h2><p class="hint">Sesiones hechas frente a las del plan, y kilómetros de carrera. Cuenta de lunes a domingo; las sesiones de más no suman.</p><div id="a-comp"></div></div>
+      <div class="panel"><h2>Forma y fatiga</h2><p class="hint">Calculado con el esfuerzo de Strava de cada actividad. Forma: media de las últimas 6 semanas. Fatiga: media de la última semana. Cuando la fatiga supera a la forma estás cargada; con la fatiga por debajo, llegas fresca.</p><div class="chart" id="a-load"></div><div class="legend" id="a-load-lg"></div><p class="hint" id="a-load-note" style="margin-top:8px"></p></div>
+      <div class="panel"><h2>Predicción del 5K</h2><p class="hint">Fórmula de Riegel (tiempo × (distancia nueva / distancia)<sup>1,06</sup>). Sirve si la marca es de una carrera a tope y reciente.</p><div id="a-pred"></div></div>
+      <div class="panel"><h2>Eficiencia aérobica</h2><p class="hint">Metros por minuto por cada pulsación media, en rodajes de 8 km o más. Si sube con las semanas, corres más rápido con el mismo pulso. Las cuestas y el calor la mueven, así que mira la tendencia y no cada punto.</p><div class="chart" id="a-eff"></div><p class="hint" id="a-eff-note" style="margin-top:8px"></p></div>
+      <div class="panel"><h2>Bici: carga y ritmo</h2><p class="hint">Horas y desnivel por semana. Los vatios son solo de salidas con potenciómetro; en la bici de montaña Strava estima y no se cuentan. La velocidad depende mucho del terreno, así que fíate más de los vatios y del pulso.</p><div class="kpis" id="ab-kpis"></div><div class="chart" id="ab-h"></div><div class="legend" id="ab-h-lg"></div><div id="ab-t" style="margin-top:12px"></div><p class="hint" id="ab-note" style="margin-top:8px"></p></div>
+      <div class="panel"><h2>Natación: ritmo y tests</h2><p class="hint">Ritmo medio de cada sesión, metros por semana y evolución de tu CSS frente al objetivo de 1:40 por 100 m.</p><div class="kpis" id="an-kpis"></div><div class="chart" id="an-pace"></div><div class="legend" id="an-pace-lg"></div><div class="chart" id="an-m" style="margin-top:14px"></div><div id="an-css" style="margin-top:12px"></div><p class="hint" id="an-note" style="margin-top:8px"></p></div>
+    </section>
+
+    <section class="view" id="v-resumen" aria-labelledby="tab-resumen">
+      <div class="kpis" id="kpis"></div>
+      <div class="panel"><h2>Cómo vas</h2><p class="hint">Lectura automática de tus datos registrados.</p><ul class="read" id="read"></ul></div>
+      <div class="panel"><h2>Ritmo de las series principales</h2><p class="hint">Segundos por 100 m. Arriba es más rápido. La línea punteada marca el objetivo de 1:40.</p><div class="chart" id="ch-pace"></div><div class="legend" id="lg-pace"></div></div>
+      <div class="panel"><h2>Metros por semana</h2><p class="hint">Barra ancha: lo planificado. Barra estrecha: lo que has nadado en las sesiones registradas.</p><div class="chart" id="ch-weeks"></div><div class="legend" id="lg-weeks"></div></div>
+      <div class="panel"><h2>Velocidad crítica (CSS) por test</h2><p class="hint">Segundos por 100 m. Para sostener 1:40 en 1.900 m el CSS debería bajar a unos 1:38 (98 s).</p><div class="chart" id="ch-css"></div></div>
+    </section>
+
+    <section class="view" id="v-plan" aria-labelledby="tab-plan">
+      <div id="plan" hidden></div><div id="pd-host"></div>
+    </section>
+
+    <section class="view" id="v-alim" aria-labelledby="tab-alim">
+      <div class="panel"><h2>Cómo usar esta pauta</h2>
+        <p class="hint">Son los menús de la pauta de Elías de enero de 2025, con sus gramos. Lo único que he cambiado es el gramaje del hidrato (pan, arroz, pasta, patata, legumbre) según lo que entrenas ese día. Verduras, proteína y aceite no cambian.</p>
+        <div class="tablewrap"><table><thead><tr><th>Columna</th><th>Cuándo</th><th class="n">Hidratos g/kg</th><th class="n">Hidratos g/día</th></tr></thead><tbody>
+          <tr><td><b>Base (Elías)</b></td><td>Lunes y miércoles (natación), sábado de descanso</td><td class="n">5-6</td><td class="n" data-c="5,6">-</td></tr>
+          <tr><td><b>Día alto</b></td><td>Martes (series y bici), viernes (carrera), domingo (tirada larga), jueves de montaña de 1,5 h o menos</td><td class="n">6-7</td><td class="n" data-c="6,7">-</td></tr>
+          <tr><td><b>Día muy alto</b></td><td>Montaña de más de 2 h, bici larga del sábado, campus de Calpe</td><td class="n">7-9</td><td class="n" data-c="7,9">-</td></tr>
+        </tbody></table></div>
+        <label class="f" for="al-kg" style="max-width:220px;margin-top:12px">Tu peso (kg), para ver los gramos<input id="al-kg" inputmode="decimal" placeholder="por ejemplo 58"></label>
+        <ul class="read">
+          <li>Mi adaptación, no de Elías: el "alto" sube un 25 % la fuente de hidratos y el "muy alto" un 50 %, con rangos g/kg de las guías ACSM/Academy of Nutrition and Dietetics/DC (2016) y Burke et al. (2011). Suponiendo que su pauta es el nivel base.</li>
+          <li>Proteína: 1,6-2,0 g/kg al día, en 4-5 tomas de unos 0,3 g/kg. La proteína de cada plato no cambia.</li>
+          <li>Los pesos son en seco, sin cocinar, sin piel ni espinas, salvo las legumbres, que son ya cocidas (bote). 400 g de legumbre de bote son 90 g en seco.</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Desayuno</h2>
+        <div class="tablewrap"><table><thead><tr><th>Opción</th><th>Lo que no cambia</th><th>Base (Elías)</th><th>Día alto</th><th>Día muy alto</th></tr></thead><tbody><tr><td><b>Opc 1 · Tostada</b></td><td>Una pieza de fruta. Un topping a elegir: tomate con pavo o pollo (40 g), con salmón ahumado (25 g), con mozzarella light (40 g), o pimientos asados con 1 huevo</td><td>90 g pan</td><td>110 g pan</td><td>135 g pan</td></tr><tr><td><b>Opc 2 · Gachas</b></td><td>200 ml de leche o bebida de soja. Microondas 2 min y reposo de 5-10 min. Ración de fruta (200-300 g), cacao puro y 15 g de semillas o frutos secos</td><td>50 g avena</td><td>65 g avena</td><td>75 g avena</td></tr><tr><td><b>Opc 3 · Yogur y cereales</b></td><td>Yogur griego ligero (125 ml), leche (125 ml), ración de fruta y 15 g de frutos secos</td><td>50 g cereales sin azúcar</td><td>65 g cereales</td><td>75 g cereales</td></tr></tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Comida</h2>
+        <p class="hint">Con 10 ml de aceite de oliva virgen (una cucharada de postre, aprox.). Postre: una ración de fruta.</p>
+        <div class="tablewrap"><table><thead><tr><th>Opción</th><th>Lo que no cambia</th><th>Base (Elías)</th><th>Día alto</th><th>Día muy alto</th></tr></thead><tbody><tr><td><b>1 · Pasta tres delicias</b></td><td>Verduras y 100 g de pollo, ternera, langostinos o atún</td><td>100 g macarrones</td><td>125 g</td><td>150 g</td></tr><tr><td><b>2 · Asado de pollo</b></td><td>Verduras y 100 g de pollo</td><td>400 g patata</td><td>500 g</td><td>600 g</td></tr><tr><td><b>3 · Cocido o potaje</b></td><td>Verduras y 60 g de pollo, ternera o bacalao</td><td>300 g garbanzos cocidos + 100 g patata + 50 g pan integral</td><td>375 g garbanzos + 125 g patata + 60 g pan</td><td>450 g garbanzos + 150 g patata + 75 g pan</td></tr><tr><td><b>4 · Pasta de lentejas</b></td><td>Pisto de tomate y calabacín</td><td>125 g pasta de lentejas</td><td>150 g</td><td>175 g</td></tr><tr><td><b>5 · Wok de arroz</b></td><td>Verduras y 125 g de pescado azul</td><td>100 g arroz</td><td>125 g</td><td>150 g</td></tr><tr><td><b>6 · Patatas con calamares</b></td><td>Verduras y 125 g de calamares</td><td>450 g patata</td><td>550 g</td><td>650 g</td></tr><tr><td><b>7 · Lentejas</b></td><td>Verduras y 70 g de pollo</td><td>300 g lentejas cocidas + 100 g patata + 50 g pan integral</td><td>375 g lentejas + 125 g patata + 60 g pan</td><td>450 g lentejas + 150 g patata + 75 g pan</td></tr><tr><td><b>8 · Ñoquis</b></td><td>Verduras y 100 g de pollo o langostinos</td><td>250 g ñoquis</td><td>300 g</td><td>375 g</td></tr><tr><td><b>9 · Ensalada de arroz con garbanzos</b></td><td>Verduras y una lata de salmón</td><td>200 g garbanzos cocidos + 60 g arroz integral en seco (o una tarrina)</td><td>250 g garbanzos + 75 g arroz</td><td>300 g garbanzos + 90 g arroz</td></tr><tr><td><b>10 · Paella</b></td><td>Verduras y 125 g de pollo, calamares, sepia o gambas</td><td>100 g arroz</td><td>125 g</td><td>150 g</td></tr><tr><td><b>11 · Crema de verduras y asado de pollo</b></td><td>125 g de pollo</td><td>450 g patata</td><td>550 g</td><td>650 g</td></tr></tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Merienda</h2>
+        <div class="tablewrap"><table><thead><tr><th>Opción</th><th>Lo que no cambia</th><th>Base (Elías)</th><th>Día alto</th><th>Día muy alto</th></tr></thead><tbody><tr><td><b>Merienda</b></td><td>Entre clase y clase</td><td>Una pieza de fruta</td><td>Fruta + 40 g de pan con mermelada o membrillo</td><td>Fruta + 60 g de pan con mermelada o membrillo</td></tr></tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Cena</h2>
+        <p class="hint">Con 10 ml de aceite de oliva virgen (una cucharada de postre, aprox.). Postre: una ración de fruta de 200-300 g.</p>
+        <div class="tablewrap"><table><thead><tr><th>Opción</th><th>Lo que no cambia</th><th>Base (Elías)</th><th>Día alto</th><th>Día muy alto</th></tr></thead><tbody><tr><td><b>1 · Ñoquis</b></td><td>Verduras y 125 g de pescado</td><td>300 g ñoquis</td><td>375 g</td><td>450 g</td></tr><tr><td><b>2 · Puré de patata</b></td><td>Verduras y 100 g de pollo</td><td>3/4 de sobre</td><td>1 sobre</td><td>1 sobre + 40 g de pan</td></tr><tr><td><b>3 · Arroz integral</b></td><td>Verduras y 125 g de solomillo de cerdo</td><td>100 g arroz</td><td>125 g</td><td>150 g</td></tr><tr><td><b>4 · Ensalada campera</b></td><td>Tomate, cebolla, pimiento, 1 huevo y una lata de salmón o atún</td><td>400 g patata</td><td>500 g</td><td>600 g</td></tr><tr><td><b>5 · Ensalada de garbanzos y arroz</b></td><td>Verduras y 70 g de pollo, salmón en lata, atún en lata, caballa en lata, gambas o huevo</td><td>200 g garbanzos + una tarrina de arroz integral (o 60 g en seco)</td><td>250 g garbanzos + 75 g arroz</td><td>300 g garbanzos + 90 g arroz</td></tr><tr><td><b>6 · Boniato</b></td><td>Verduras y 125 g de solomillo de cerdo</td><td>400 g boniato</td><td>500 g</td><td>600 g</td></tr><tr><td><b>7 · Ensalada de pasta integral</b></td><td>Verduras, 60 g de mozzarella light y una lata de salmón</td><td>100 g pasta integral</td><td>125 g</td><td>150 g</td></tr><tr><td><b>8 · Asado de pescado</b></td><td>Verduras y 125 g de pescado</td><td>400 g patata o boniato</td><td>500 g</td><td>600 g</td></tr><tr><td><b>9 · Crema de verduras y tortilla</b></td><td>2 huevos</td><td>350 g patata</td><td>440 g</td><td>525 g</td></tr></tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Cena del día antes de una salida larga (más de 3 h)</h2>
+        <p class="hint">Tal como la pone Elías. Postre: una fruta alta en hidratos (caqui, plátano, chirimoya, mango) o un postre azucarado (natillas o arroz con leche); mejor fruta. Úsala el viernes si el sábado hay bici larga, y la víspera del Half.</p>
+        <div class="tablewrap"><table><thead><tr><th>Opción</th><th>Menú</th></tr></thead><tbody><tr><td><b>Opc 1 · Bocadillo</b></td><td>Pan blanco (250 g) de: tomate, mozzarella light (40 g) y pollo (60 g); o pimientos asados, mozzarella light (40 g) y solomillo de cerdo (60 g); o tomate, huevo (1 ud.) y atún (1 ud.)</td></tr><tr><td><b>Opc 2 · Pizza</b></td><td>250-300 g de masa, verduras, 60 g de mozzarella light y un toque pequeño de alimento proteico: atún, pollo, gambas</td></tr><tr><td><b>Opc 3 · Noodles tres delicias</b></td><td>Verduras, 150 g de noodles y 80 g de pollo o gambas</td></tr><tr><td><b>Opc 4 · Arroz con boniato</b></td><td>100 g de arroz blanco, 200 g de boniato y dorada o lubina (media cara, unos 125 g)</td></tr><tr><td><b>Opc 5 · Cuscús</b></td><td>120 g de cuscús con verduras, 20 g de uvas pasas y 100 g de merluza o pollo</td></tr></tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Intraentreno</h2>
+        <p class="hint">Tabla de Elías. Acostúmbrate a comer cada 30 min. Si la salida es suave o media, fruta; si es más intensa, guayaba, dulce de membrillo o geles.</p>
+        <div class="tablewrap"><table><thead><tr><th>Duración</th><th>Líquido</th><th>Sólido</th></tr></thead><tbody><tr><td><b>Hasta 90 min</b></td><td>Agua</td><td>Si va a ser intenso, en el minuto 30 y en el 60: 10 g de hidratos</td></tr><tr><td><b>2-3 h</b></td><td>400-500 ml/h de isotónica. Si tienes más sed, completa con agua</td><td>Cada 30 min, 10 g de hidratos</td></tr><tr><td><b>Más de 3 h</b></td><td>500-600 ml/h de isotónica. Si tienes más sed, completa con agua</td><td>Alterna 10 g y 20 g de hidratos</td></tr></tbody></table></div>
+        <ul class="read">
+          <li><b>10 g de hidratos:</b> un sobre de compota de fruta, medio plátano, una mandarina, 3-4 higos secos o dátiles, un tercio de manzana.</li>
+          <li><b>20 g de hidratos:</b> un rice cake, guayaba, una rebanada de pan de molde blanco con mermelada, un gel de 30 g, dulce de membrillo (30-35 g).</li>
+          <li><b>Lo que añado:</b> con una isotónica estándar del 6 % ya llevas unos 30 g/h por cada 500 ml, así que con su pauta sales en unos 50 g/h. Las guías piden 30-60 g/h entre 1 y 2,5 h y hasta 60-90 g/h pasadas 2,5 h (ACSM 2016; Jeukendrup, 2014). En las bicis largas de la fase final, sube a 60-80 g/h, y pruébalo en los entrenos, no en la carrera.</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Postentreno de ejercicio intenso o de volumen</h2>
+        <p class="hint">Si has tenido mucha intensidad en una salida de 3-4 h, al acabar, si no coincide con la hora de la comida y va a pasar más de 1 h, come:</p>
+        <div class="tablewrap"><table><thead><tr><th>Opción</th><th>Qué</th></tr></thead><tbody><tr><td><b>Opc 1</b></td><td>1 yogur griego ligero, 125 ml de leche desnatada, 30 g de copos de maíz, 1 plátano y 10 g de harina de cacahuete o proteína de suero</td></tr><tr><td><b>Opc 2</b></td><td>Batido de chocolate con el 95 % de leche (600 ml)</td></tr></tbody></table></div>
+        <p class="hint" style="margin-top:10px">Lo que añado: después de la fuerza del lunes, 25-35 g de proteína en la siguiente comida. En el campus de Calpe, si haces dos sesiones al día, toma tras la primera 1 g/kg de hidratos y 0,3 g/kg de proteína en la primera hora.</p>
+      </div>
+
+      <div class="panel"><h2>Qué hacer antes y después de cada sesión</h2>
+        <div class="tablewrap"><table><thead><tr><th>Día</th><th>Antes</th><th>Después</th></tr></thead><tbody><tr><td><b>Lunes · natación A y fuerza</b></td><td>Desayuno opc 1 o 3 al menos 1,5 h antes. Si nadas en ayunas y la A pasa de 3.000 m, 20-30 g de hidratos antes</td><td>Comida en menos de 2 h con 25-35 g de proteína</td></tr><tr><td><b>Martes · series y bici</b></td><td>Gachas (opc 2) 2-3 h antes, o tostada y un plátano 60 min antes. Agua durante la carrera</td><td>Comida de día alto nada más acabar la bici. Cena de día alto</td></tr><tr><td><b>Miércoles · natación B</b></td><td>Como el lunes</td><td>Comida y cena base. Cena de día alto si el jueves dura más de 2 h</td></tr><tr><td><b>Jueves · bici de montaña</b></td><td>Comida o desayuno alto 3 h antes y 15-30 g de hidratos en los 45 min previos. Durante: intraentreno de Elías</td><td>Postentreno de Elías si dura más de 2 h. Cena de día alto o muy alto</td></tr><tr><td><b>Viernes · carrera</b></td><td>Desayuno opc 2 o 3. En tempo, plátano o dátiles 30-45 min antes</td><td>Comida de día alto. Si el sábado hay bici de más de 3 h, cena del día antes de salida larga</td></tr><tr><td><b>Sábado · opcional</b></td><td>Descanso: comidas base. Bici larga: desayuno de día muy alto</td><td>Bici larga: postentreno de Elías y comida de día muy alto</td></tr><tr><td><b>Domingo · tirada larga</b></td><td>Gachas 2-3 h antes. La cena del sábado, de día alto (ñoquis, boniato o patata)</td><td>Comida de día alto en menos de 2 h, con proteína</td></tr></tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Semanas especiales</h2>
+        <ul class="read">
+          <li><b>Descarga (semanas 4, 8 y 12):</b> baja un nivel de columna, de alto a base. La proteína, igual.</li>
+          <li><b>Campus de Calpe (1-6 enero):</b> columna "muy alto" todos los días.</li>
+          <li><b>5K del 21 de marzo (fecha supuesta):</b> sin carga especial. Viernes y sábado en columna "muy alto" con comidas fáciles, desayuno 3 h antes y un plátano 30-45 min antes. Nada nuevo ese día.</li>
+          <li><b>Half de Sevilla (2 de mayo):</b> viernes y sábado en columna "muy alto" con poca fibra. El sábado, cena del día antes de salida larga. Desayuno 3-4 h antes con 1-3 g/kg de hidratos. En bici, 60-80 g/h; corriendo, 30-60 g/h y agua en cada avituallamiento. Con calor, sal extra en la isotónica.</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Explicaciones y sugerencias de Elías</h2>
+        <ul class="read">
+          <li>Es muy muy importante que duermas suficiente. Mínimo 8 h, preferible 9 h.</li>
+          <li>Aumenta el consumo de hidratos de carbono complejos en todas las ingestas: más patata, boniato, arroz integral, pasta integral, garbanzos, lentejas.</li>
+        </ul>
+        <h3 style="margin:14px 0 6px;font-size:1rem">Lista de la compra</h3>
+        <ul class="read">
+          <li><b>Frutería:</b> mandarina, naranja, arándanos, uvas, frutos rojos, plátano, mango, piña (la fruta que te guste). Lechuga, calabaza, zanahoria, judías verdes, pimiento, patata, boniato. Verduras frescas, y congeladas o de bote para los días sin tiempo.</li>
+          <li><b>Pescadería:</b> salmón, dorada, lubina, atún, salmón ahumado.</li>
+          <li><b>Carnicería:</b> pechuga de pollo, solomillo o lomo de cerdo, bistec de ternera, fiambre de pavo o jamón york (más del 90 % de carne), jamón ibérico.</li>
+          <li><b>Panadería:</b> pan integral. Pan blanco (la víspera de una salida larga).</li>
+          <li><b>Otros:</b> arroz integral, arroz integral para microondas, pasta de lentejas, pasta integral, cuscús integral, ñoquis, noodles, garbanzos, lentejas, yogur griego ligero, yogur con proteínas, bebida de arroz o avena, huevos camperos. Pescado en lata: atún al natural, salmón, caballa. Cereales sin azúcar, copos de maíz, aceite de oliva virgen extra.</li>
+          <li><b>Suplementos:</b> isotónica, guayaba, geles, harina de cacahuete o proteína de suero.</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Límites</h2>
+        <p class="hint">No soy dietista. No tengo tu peso, tu composición corporal ni tus analíticas, y la pauta es de enero de 2025. Los gramos de las columnas "alto" y "muy alto" son mi adaptación; enséñaselos a Elías y, si algo choca con lo suyo, manda su criterio.</p>
+      </div>
+    </section>
+
+    <section class="view" id="v-dieta" aria-labelledby="tab-dieta">
+      <div class="panel"><h2>Dieta propuesta para 60 kg y 167 cm</h2>
+        <p class="hint">Una semana completa con gramos, distinta a la pauta de Elías, ajustada al entreno de cada día de tu plan.</p>
+        <div class="tablewrap"><table><thead><tr><th>Tipo de día</th><th>Cuándo</th><th class="n">kcal</th><th class="n">Hidratos (con el entreno)</th><th class="n">Proteína</th><th class="n">Grasa</th></tr></thead><tbody>
+          <tr><td><b>Descanso</b></td><td>Sábado sin bici</td><td class="n">2.000</td><td class="n">190 g (3,2 g/kg)</td><td class="n">120 g</td><td class="n">80 g</td></tr>
+          <tr><td><b>Moderado</b></td><td>Lunes y miércoles</td><td class="n">2.290-2.300</td><td class="n">240 g (4,0 g/kg)</td><td class="n">140 g</td><td class="n">85 g</td></tr>
+          <tr><td><b>Alto</b></td><td>Martes, jueves, viernes y domingo</td><td class="n">2.510-2.700</td><td class="n">300-350 g (5,0-5,8 g/kg)</td><td class="n">115-140 g</td><td class="n">80-95 g</td></tr>
+          <tr><td><b>Muy alto</b></td><td>Montaña de más de 2 h, bici larga, campus de Calpe</td><td class="n">3.100-3.200</td><td class="n">unos 430 g (7,2 g/kg)</td><td class="n">145-155 g</td><td class="n">85 g</td></tr>
+        </tbody></table></div>
+        <ul class="read">
+          <li><b>Versión con menos hidratos:</b> baja alrededor de 1 g/kg respecto a la primera (de 6,5 a 5-5,5 g/kg en día alto, de 5,5 a 4,2 en moderado). Para no perder energía, esa parte la ocupan grasa buena (aceite, aguacate, frutos secos) y algo de proteína, así que las kcal bajan poco.</li>
+          <li><b>Tu día:</b> desayunas y entrenas por la mañana, trabajas de tarde. Horario tipo: desayuno 1,5-2 h antes de entrenar, entreno, comida nada más acabar (es tu recuperación), merienda en el trabajo y cena al salir. Lo que tomas durante el entreno cuenta dentro del total de cada día.</li>
+          <li><b>Cómo están repartidos los hidratos:</b> se concentran en el desayuno (antes de entrenar), durante el entreno y en la comida (después). Merienda y cena llevan menos: proteína, verdura y grasa buena, con hidratos solo moderados. Así llegas con combustible a la sesión y recuperas justo después, que es cuando mejor se aprovechan.</li>
+          <li><b>De dónde sale:</b> metabolismo basal de 1.260 kcal (Mifflin-St Jeor: 60 kg, 167 cm, 45 años). Con 8-12 h de entreno a la semana, el gasto medio ronda las 2.300-2.600 kcal. Los hidratos siguen el rango bajo de las guías ACSM/Academy of Nutrition and Dietetics/DC (2016). Proteína de unos 2 g/kg, repartida en las 4 comidas.</li>
+          <li><b>Lo que supongo:</b> que quieres mantener el peso y que no tienes alergias ni intolerancias. El desayuno previo va bajo en fibra y grasa, para que no te pese en la sesión. Si algún día entrenas a otra hora, mueve el desayuno y la comida de sitio y deja el resto igual.</li>
+          <li><b>Verduras:</b> las que prefieras (judías verdes, calabacín, brócoli, pimiento, espinacas, ensalada). En la tabla van en gramos para que no cambie el total.</li>
+          <li><b>Pesos en crudo y sin piel ni espinas</b>, salvo las legumbres, que van ya cocidas (bote), como en la pauta de Elías. Los macros por toma son aproximados (±10 %).</li>
+          <li><b>Señales para volver a subirlos:</b> piernas vacías en las series, hambre que no se quita, mal sueño, o ritmos que no salen en el segundo bloque de la sesión. Si pasa, sube 40 g de arroz o pasta en la comida y 40 g de pan en la merienda. No bajes de 3 g/kg en días de entreno ni de 5 en los de más de 2 h.</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Lunes · Moderado</h2><p class="hint">Natación A + fuerza</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>70 g de pan blanco · 2 huevos revueltos (110 g) · 5 g de aceite de oliva · 1 plátano pequeño (100 g de pulpa) · 100 g de yogur griego 0%</td><td class="n">535</td><td class="n">61</td><td class="n">31</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>100 g de arroz · 120 g de pechuga de pollo · 250 g de verduras · 10 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">684</td><td class="n">97</td><td class="n">40</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>200 g de yogur griego 0% · 50 g de frutos rojos o arándanos · 40 g de frutos secos · 30 g de pan integral</td><td class="n">450</td><td class="n">28</td><td class="n">30</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>200 g de patata · 160 g de merluza · 250 g de verduras · 20 g de aceite de oliva · 40 g de aguacate · 100 g de fruta de temporada</td><td class="n">634</td><td class="n">55</td><td class="n">37</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. La natación y la fuerza no pasan de 75 min cada una.</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>4.0 g/kg de hidratos · 2.3 g/kg de proteína · 84 g de grasa</td><td class="n"><b>2303</b></td><td class="n"><b>241</b></td><td class="n"><b>138</b></td></tr></tbody></table></div></div><div class="panel"><h2>Martes · Alto</h2><p class="hint">Series de carrera + bici</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>60 g de avena · 250 ml de leche semidesnatada · 1 plátano pequeño (100 g de pulpa) · 10 g de miel o mermelada · 10 g de frutos secos</td><td class="n">518</td><td class="n">77</td><td class="n">19</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>90 g de pasta · 130 g de ternera magra · 150 g de tomate · 150 g de verduras · 10 g de aceite de oliva · 150 g de fruta de temporada</td><td class="n">740</td><td class="n">91</td><td class="n">43</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>100 g de queso fresco batido 0% · 40 g de pan integral · 35 g de frutos secos · 150 g de fruta de temporada</td><td class="n">426</td><td class="n">38</td><td class="n">19</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>250 g de boniato · 130 g de salmón fresco · 200 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">705</td><td class="n">68</td><td class="n">34</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua en la carrera. Sigues con la bici suave de 60 min con 500 ml de isotónica. Cuenta: 500 ml de isotónica al 6 % (30 g de hidratos).</td><td class="n">120</td><td class="n">30</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>5.1 g/kg de hidratos · 1.9 g/kg de proteína · 88 g de grasa</td><td class="n"><b>2508</b></td><td class="n"><b>304</b></td><td class="n"><b>115</b></td></tr></tbody></table></div></div><div class="panel"><h2>Miércoles · Moderado</h2><p class="hint">Natación B</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>70 g de pan blanco · 30 g de jamón serrano · 80 g de tomate · 5 g de aceite de oliva · 1 plátano pequeño (100 g de pulpa) · 150 g de yogur griego 0%</td><td class="n">482</td><td class="n">65</td><td class="n">32</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>250 g de lentejas cocidas (bote) · 40 g de arroz · 60 g de pechuga de pollo · 150 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">716</td><td class="n">97</td><td class="n">42</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>150 g de yogur griego 0% · 30 g de avena en copos · 40 g de frutos secos · 100 g de fruta de temporada</td><td class="n">482</td><td class="n">36</td><td class="n">27</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>40 g de arroz · 130 g de gambas · 1 huevo · 250 g de verduras · 15 g de aceite de oliva · 50 g de aguacate</td><td class="n">609</td><td class="n">43</td><td class="n">38</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. La natación B dura unos 60 min.</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>4.0 g/kg de hidratos · 2.3 g/kg de proteína · 83 g de grasa</td><td class="n"><b>2288</b></td><td class="n"><b>241</b></td><td class="n"><b>139</b></td></tr></tbody></table></div></div><div class="panel"><h2>Jueves · Alto</h2><p class="hint">Bici de montaña (1,5-2 h)</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>80 g de pan blanco · 50 g de queso fresco batido 0% · 15 g de miel o mermelada · 1 plátano pequeño (100 g de pulpa) · 150 g de yogur griego 0%</td><td class="n">456</td><td class="n">80</td><td class="n">27</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>75 g de arroz · 120 g de pechuga de pollo · 200 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada · 30 g de aguacate</td><td class="n">676</td><td class="n">76</td><td class="n">38</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>200 g de yogur griego 0% · 25 g de copos de maíz · 50 g de frutos rojos o arándanos · 40 g de frutos secos</td><td class="n">470</td><td class="n">36</td><td class="n">29</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>200 g de garbanzos cocidos (bote) · 100 g de patata · 90 g de bacalao desalado · 1 huevo · 150 g de verduras · 20 g de aceite de oliva</td><td class="n">720</td><td class="n">61</td><td class="n">45</td></tr><tr><td><b>Durante el entreno</b></td><td>Unos 50 g de hidratos por hora: 900 ml de isotónica (54 g) y, en la segunda mitad, 1 plátano pequeño y 30 g de dulce de membrillo. Cuenta: 900 ml de isotónica al 6 % (54 g de hidratos) · 1 plátano pequeño (100 g de pulpa) · 30 g de dulce de membrillo.</td><td class="n">378</td><td class="n">93</td><td class="n">1</td></tr><tr><td><b>Total del día</b></td><td>5.8 g/kg de hidratos · 2.3 g/kg de proteína · 80 g de grasa</td><td class="n"><b>2700</b></td><td class="n"><b>347</b></td><td class="n"><b>141</b></td></tr></tbody></table></div></div><div class="panel"><h2>Viernes · Alto</h2><p class="hint">Carrera (tempo o suave)</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>60 g de avena · 250 ml de leche semidesnatada · 1 plátano pequeño (100 g de pulpa) · 80 g de frutos rojos o arándanos · 10 g de frutos secos</td><td class="n">526</td><td class="n">77</td><td class="n">20</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>100 g de arroz · 150 g de solomillo de cerdo · 250 g de verduras · 15 g de aceite de oliva · 150 g de fruta de temporada</td><td class="n">808</td><td class="n">102</td><td class="n">44</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>50 g de pan integral · 50 g de atún al natural (lata) · 80 g de tomate · 10 g de aceite de oliva · 30 g de frutos secos</td><td class="n">464</td><td class="n">26</td><td class="n">23</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>200 g de ñoquis · 80 g de salmón ahumado · 200 g de verduras · 20 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">711</td><td class="n">82</td><td class="n">29</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. Si el tempo es largo o intenso, 2 dátiles (20 g) a mitad de sesión. Cuenta: 2 dátiles (20 g).</td><td class="n">56</td><td class="n">13</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>5.0 g/kg de hidratos · 1.9 g/kg de proteína · 95 g de grasa</td><td class="n"><b>2564</b></td><td class="n"><b>300</b></td><td class="n"><b>117</b></td></tr></tbody></table></div></div><div class="panel"><h2>Sábado · Descanso</h2><p class="hint">Descanso (o bici larga opcional)</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno</b></td><td>60 g de pan integral · 100 g de queso fresco batido 0% · 40 g de aguacate · 150 g de fruta de temporada · 150 g de yogur griego 0% · 20 g de frutos secos</td><td class="n">534</td><td class="n">53</td><td class="n">34</td></tr><tr><td><b>Comida</b></td><td>250 g de patata · 120 g de pechuga de pollo · 250 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">567</td><td class="n">62</td><td class="n">37</td></tr><tr><td><b>Merienda</b></td><td>150 g de fruta de temporada · 35 g de frutos secos · 100 g de frutos rojos o arándanos</td><td class="n">322</td><td class="n">27</td><td class="n">8</td></tr><tr><td><b>Cena</b></td><td>60 g de pasta integral · 80 g de atún al natural (lata) · 150 g de tomate · 150 g de verduras · 15 g de aceite de oliva · 1 huevo duro</td><td class="n">573</td><td class="n">50</td><td class="n">38</td></tr><tr><td><b>Durante el entreno</b></td><td>Sin entreno. Si haces bici larga de más de 2 h, usa el día muy alto de abajo.</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>3.2 g/kg de hidratos · 2.0 g/kg de proteína · 80 g de grasa</td><td class="n"><b>1997</b></td><td class="n"><b>192</b></td><td class="n"><b>118</b></td></tr></tbody></table></div></div><div class="panel"><h2>Domingo · Alto</h2><p class="hint">Tirada larga</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (2-3 h antes de correr)</b></td><td>60 g de avena · 250 ml de leche semidesnatada · 1 plátano pequeño (100 g de pulpa) · 10 g de miel o mermelada · 15 g de frutos secos</td><td class="n">548</td><td class="n">77</td><td class="n">20</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>60 g de pan blanco · 40 g de jamón serrano · 100 g de tomate · 10 g de aceite de oliva · 85 g de arroz · 120 g de pechuga de pollo · 200 g de verduras · 10 g de aceite de oliva · 150 g de fruta de temporada</td><td class="n">990</td><td class="n">122</td><td class="n">57</td></tr><tr><td><b>Merienda</b></td><td>200 g de yogur griego 0% · 20 g de copos de maíz · 30 g de frutos secos · 100 g de fruta de temporada</td><td class="n">414</td><td class="n">37</td><td class="n">28</td></tr><tr><td><b>Cena</b></td><td>250 g de patata · 150 g de merluza · 200 g de verduras · 20 g de aceite de oliva · 30 g de aguacate · 100 g de fruta de temporada</td><td class="n">636</td><td class="n">61</td><td class="n">35</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. Pasados 45 min, 3 dátiles (30 g). Cuenta: 3 dátiles (30 g).</td><td class="n">84</td><td class="n">20</td><td class="n">1</td></tr><tr><td><b>Total del día</b></td><td>5.3 g/kg de hidratos · 2.3 g/kg de proteína · 89 g de grasa</td><td class="n"><b>2672</b></td><td class="n"><b>316</b></td><td class="n"><b>139</b></td></tr></tbody></table></div></div>
+
+      <div class="panel"><h2>Día muy alto: lo que se añade</h2>
+        <p class="hint">Jueves de montaña de más de 2 h, bici larga del sábado y campus de Calpe. Sobre el menú de día alto, suma:</p>
+        <ul class="read">
+          <li>Desayuno: 30 g más de pan blanco con 15 g de miel o mermelada.</li>
+          <li>Comida de después: 40 g más de arroz o pasta.</li>
+                    <li>Al acabar, si la comida va a tardar más de 1 h: batido de 250 ml de leche semidesnatada, 25 g de copos de maíz y 1 plátano pequeño (100 g de pulpa).</li>
+          <li>Total añadido: unas 566 kcal, 110 g de hidratos y 17 g de proteína, que dejan el día en unos 420 g de hidratos (7 g/kg).</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Cena del día antes de una salida larga o de una carrera</h2>
+        <p class="hint">Para la bici de más de 3 h y la víspera del 5K y del Half. Poca fibra y grasa baja.</p>
+        <ul class="read">
+          <li>130 g de arroz blanco, 200 g de boniato, 150 g de merluza, 10 g de aceite de oliva y 1 plátano pequeño (100 g de pulpa): 934 kcal, 161 g de hidratos y 39 g de proteína.</li>
+          <li>Alternativa: 150 g de pasta blanca con tomate, 100 g de pollo y 40 g de pan blanco.</li>
+          <li>Half de Sevilla (2 de mayo): la carga previa es la excepción y sube los hidratos a propósito. Viernes y sábado, 8-10 g/kg de hidratos (480-600 g) con el día muy alto más esta cena. Desayuno 3-4 h antes, con 60-120 g de hidratos (por ejemplo 80 g de avena con 1 plátano y 20 g de miel).</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Durante el entreno</h2>
+        <p class="hint">El gasto de cada día ya está dentro de su menú. Esta tabla es para ajustar si cambia la duración.</p>
+        <div class="tablewrap"><table><thead><tr><th>Duración</th><th>Por hora</th></tr></thead><tbody>
+          <tr><td><b>Hasta 75 min</b></td><td>Agua. Si es intenso, 20 g de hidratos a partir del minuto 30 (1 plátano pequeño de 100 g de pulpa).</td></tr>
+          <tr><td><b>75 min a 2,5 h</b></td><td>40-60 g de hidratos: 500 ml de isotónica al 6 % (30 g) y 20-30 g sólidos (1 plátano pequeño, o 3 dátiles de 30 g, o 30 g de dulce de membrillo).</td></tr>
+          <tr><td><b>Más de 2,5 h</b></td><td>60-80 g de hidratos: 500-600 ml de isotónica (30-36 g) y 30-45 g sólidos o geles. Practica esa cantidad en las bicis largas antes del Half.</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <div class="panel"><h2>Equivalencias para variar</h2>
+        <ul class="read">
+          <li><b>Unos 70 g de hidratos:</b> 90 g de arroz o pasta en crudo, 400 g de patata, 350 g de boniato, 140 g de pan blanco, o 350 g de lentejas o garbanzos cocidos.</li>
+          <li><b>Unos 25 g de proteína:</b> 110 g de pechuga de pollo, 120 g de solomillo de cerdo, 150 g de merluza, 100 g de atún al natural en lata, 4 huevos pequeños, o 250 g de yogur griego 0 %.</li>
+          <li>Verduras: a voluntad en comida y cena, y cambia la que quieras.</li>
+          <li>Cada comida lleva 10 g de aceite de oliva virgen extra (una cucharada de postre), como en la pauta de Elías. El aceite de las tomas pequeñas va ya contado en el menú.</li>
+        </ul>
+      </div>
+
+      <div class="panel"><h2>Límites</h2>
+        <p class="hint">No soy dietista. Esta propuesta sale de tu peso y altura y de fórmulas generales, no de una valoración tuya, y no sé tu composición corporal, tus analíticas ni tu objetivo de peso. Tu pauta de Elías sigue siendo la referencia; enséñale esta antes de usarla y, si choca con lo suyo, manda su criterio.</p>
+      </div>
+    
+    </section>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var RACE=new Date(2027,4,2), TARGET_PACE=100, TARGET_CSS=98;
+var DB={semanas:[],plan:[],ses:[],ser:[],css:[],act:[],rplan:[]}, loaded=false, openRows={};
+
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function num(x){return x==null||x===""?null:Number(x)}
+function pd(s){var p=String(s).slice(0,10).split("-").map(Number);return new Date(p[0],p[1]-1,p[2])}
+function fdate(s){var d=pd(s);return d.getDate()+" "+MES[d.getMonth()]}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fm(n){return n==null||!isFinite(n)?"–":String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function pace(s){if(s==null||!isFinite(s))return "–";s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function dur(s){if(s==null)return "–";s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
+function parseT(v){v=String(v||"").trim().replace(",",".");if(!v)return null;
+  if(v.indexOf(":")>=0){var p=v.split(":").map(Number);if(p.some(function(x){return !isFinite(x)}))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}
+  var x=Number(v);return isFinite(x)&&x>0?x:null}
+function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+
+/* ---------- lectura de resultados de execute_sql ---------- */
+function textOf(res){var p=res&&res.payload;
+  if(typeof p==="string")return p;
+  if(p&&typeof p.result==="string")return p.result;
+  if(res&&res.content){for(var i=0;i<res.content.length;i++){if(res.content[i].type==="text")return res.content[i].text}}
+  return "";}
+var SB="https://uzgzghrvckyxxbecwqlf.supabase.co",KEY="sb_publishable_Ixy_DXs194sBlfFZja8WUw_SOa4yLJo",SK="diario-sesion";
+var sess=null;
+function saveSess(x){sess=x;try{if(x)localStorage.setItem(SK,JSON.stringify(x));else localStorage.removeItem(SK)}catch(e){}}
+function readSess(){try{return JSON.parse(localStorage.getItem(SK)||"null")}catch(e){return null}}
+function authCall(path,body){return fetch(SB+"/auth/v1/"+path,{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error_description||j.msg||j.message||"Error");e.code=j.error_code||j.error||"auth";throw e}return j})})}
+function toSess(j){return {access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000}}
+function token(){
+  if(!sess)return Promise.reject({code:"no_session"});
+  if(Date.now()<sess.exp)return Promise.resolve(sess.access);
+  return authCall("token?grant_type=refresh_token",{refresh_token:sess.refresh}).then(function(j){saveSess(toSess(j));return sess.access}).catch(function(e){saveSess(null);throw {code:"no_session"}})}
+function run(path){return token().then(function(t){return fetch(SB+"/rest/v1/"+path,{headers:{"apikey":KEY,"Authorization":"Bearer "+t,"Accept":"application/json"}})}).then(function(r){
+  if(r.status===401){saveSess(null);throw {code:"no_session"}}
+  if(!r.ok)return r.text().then(function(x){throw {code:"tool_error",message:x}});
+  return r.json()})}
+
+/* ---------- errores con una acción distinta cada uno ---------- */
+function showGate(html){var g=$("#gate");g.innerHTML=html;g.classList.add("on")}
+function hideGate(){$("#gate").classList.remove("on","login")}
+function explain(e){
+  if(e&&e.code==="no_session")return "";
+  if(e&&e.code==="tool_error")return "<b>La base de datos devolvió un error:</b> "+esc((e.message||"").slice(0,300));
+  return "<b>No se pudo cargar.</b> Comprueba la conexión y pulsa Recargar.";}
+
+/* ---------- datos ---------- */
+function load(){
+  $("#sync-t").textContent="Cargando…";$("#reload").disabled=true;
+  var Q={
+    semanas:"nat_semanas?select=n,ini:fecha_inicio,fin:fecha_fin,fase,etiqueta&order=n",
+    plan:"nat_sesiones_plan?select=id,semana,sesion,serie_principal,metros_plan,ritmo_objetivo_s&order=semana,id",
+    ses:"nat_sesiones?select=id,fecha,plan_id,tipo,metros_real,duracion_s,ritmo_medio_100_s,fc_media,swolf_medio,rpe,material,notas&order=fecha,id",
+    ser:"nat_series?select=sesion_id,orden,bloque,distancia_m,tiempo_s,descanso_s,fc_media,swolf,nota,ritmo_100_s&order=sesion_id,orden",
+    css:"nat_tests_css?select=id,fecha,t400_s,t200_s,css_s,notas&order=fecha,id",
+    act:"ent_actividades?select=id,fecha,deporte,nombre,distancia_m,duracion_s,desnivel_m,ritmo_s_km,vel_kmh,esfuerzo,fc_media,potencia_media&order=inicio,id&limit=5000",
+    rplan:"ent_plan_carrera?select=semana,ini:fecha_inicio,fin:fecha_fin,fase,etiqueta,martes,viernes,domingo,km_plan,bici_txt,bici_h_plan&order=semana"};
+  var keys=Object.keys(Q);
+  return Promise.all(keys.map(function(k){return run(Q[k])})).then(function(r){
+    var o={};keys.forEach(function(k,i){o[k]=r[i]});
+    DB.semanas=o.semanas.map(function(w){return {n:+w.n,ini:w.ini,fin:w.fin,fase:w.fase,etiqueta:w.etiqueta}});
+    DB.plan=o.plan.map(function(p){return {id:+p.id,semana:+p.semana,sesion:p.sesion,txt:p.serie_principal,m:num(p.metros_plan),obj:num(p.ritmo_objetivo_s)}});
+    DB.ses=o.ses.map(function(s){return {id:+s.id,fecha:s.fecha,plan_id:s.plan_id==null?null:+s.plan_id,tipo:s.tipo,m:num(s.metros_real),dur:num(s.duracion_s),rm:num(s.ritmo_medio_100_s),fc:num(s.fc_media),sw:num(s.swolf_medio),rpe:num(s.rpe),mat:s.material,notas:s.notas}});
+    DB.ser=o.ser.map(function(r){return {sid:+r.sesion_id,o:+r.orden,b:r.bloque,d:+r.distancia_m,t:+r.tiempo_s,rest:num(r.descanso_s),fc:num(r.fc_media),sw:num(r.swolf),nota:r.nota,bad:/artefacto|descartar/i.test(r.nota||"")}});
+    DB.css=o.css.map(function(c){return {id:+c.id,fecha:c.fecha,t4:+c.t400_s,t2:+c.t200_s,css:+c.css_s,notas:c.notas}});
+    DB.act=o.act.map(function(a){return {id:+a.id,fecha:a.fecha,dep:a.deporte,nombre:a.nombre||"",d:num(a.distancia_m)||0,t:num(a.duracion_s)||0,des:num(a.desnivel_m)||0,pace:num(a.ritmo_s_km),vel:num(a.vel_kmh),fe:num(a.esfuerzo),fc:num(a.fc_media),w:num(a.potencia_media)}});
+    DB.rplan=o.rplan.map(function(p){return {semana:+p.semana,ini:p.ini,fin:p.fin,fase:p.fase,etiqueta:p.etiqueta,martes:p.martes,viernes:p.viernes,domingo:p.domingo,km:num(p.km_plan)||0,bici:p.bici_txt,h:num(p.bici_h_plan)||0}});
+    loaded=true;hideGate();
+    var n=new Date();$("#sync-t").textContent="Actualizado "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+    renderAll();
+  }).catch(function(e){
+    $("#sync-t").textContent=loaded?"Sin conexión (datos antiguos)":"Sin cargar";
+    if(e&&e.code==="no_session"){showLogin();return}
+    showGate(explain(e));
+    if(!loaded)renderAll();
+  }).then(function(){$("#reload").disabled=false});
+}
+
+/* ---------- cálculos ---------- */
+function cat(b){b=String(b||"").toLowerCase();
+  if(/calent/.test(b))return "w";if(/t[eé]cnic/.test(b))return "t";if(/calma|suave|recup/.test(b))return "c";
+  if(/r[aá]pid/.test(b))return "r";if(/css|test/.test(b))return "k";
+  if(/pull|aer[oó]b/.test(b))return "p";if(/principal|continuo|simulacro|objetivo|umbral/.test(b))return "u";return "o"}
+function seriesOf(id){return DB.ser.filter(function(r){return r.sid===id})}
+function wpace(a){var t=0,d=0;a.forEach(function(r){t+=r.t;d+=r.d});return d?t*100/d:null}
+function sessStats(s){
+  var rows=seriesOf(s.id), g={u:[],k:[]};
+  rows.forEach(function(r){var c=cat(r.b);if((c==="u"||c==="k")&&!r.bad)g[c].push(r)});
+  var reg=null,best=0,groups={};
+  ["u","k"].forEach(function(c){g[c].forEach(function(r){var key=c+"|"+r.b+"|"+r.d;(groups[key]=groups[key]||[]).push(r)})});
+  Object.keys(groups).forEach(function(k){var a=groups[k];if(a.length>=3&&a.length>best){best=a.length;var ps=a.map(function(r){return r.t*100/r.d});
+    reg={n:a.length,drift:ps[ps.length-1]-ps[0],spread:Math.max.apply(null,ps)-Math.min.apply(null,ps),label:a[0].b+" "+a[0].d+" m"}}});
+  return {u:wpace(g.u),k:wpace(g.k),nu:g.u.length,nk:g.k.length,reg:reg,n:rows.length}}
+function sessMeters(s){if(s.m!=null)return s.m;var r=seriesOf(s.id);return r.length?r.reduce(function(a,x){return a+x.d},0):null}
+function weekOf(d){for(var i=0;i<DB.semanas.length;i++){var w=DB.semanas[i];if(d>=pd(w.ini)&&d<=pd(w.fin))return w}return null}
+function planOf(s){return s.plan_id==null?null:DB.plan.filter(function(p){return p.id===s.plan_id})[0]||null}
+function weekTotals(){
+  return DB.semanas.filter(function(w){return w.n>=1}).map(function(w){
+    var plan=DB.plan.filter(function(p){return p.semana===w.n&&p.sesion!=="CARRERA"}).reduce(function(a,p){return a+p.m},0);
+    var real=DB.ses.filter(function(s){var d=pd(s.fecha);return d>=pd(w.ini)&&d<=pd(w.fin)}).reduce(function(a,s){return a+(sessMeters(s)||0)},0);
+    return {n:w.n,ini:w.ini,fin:w.fin,fase:w.fase,etiqueta:w.etiqueta,plan:plan,real:real}})}
+
+/* ---------- tooltip ---------- */
+var tip=$("#tip");
+function showTip(el,ev){tip.innerHTML=el.getAttribute("data-tip");tip.style.display="block";moveTip(ev,el)}
+function moveTip(ev,el){var r=el.getBoundingClientRect(),x=ev&&ev.clientX!=null&&ev.type!=="focusin"?ev.clientX:r.left+r.width/2,y=ev&&ev.clientY!=null&&ev.type!=="focusin"?ev.clientY:r.top;
+  var w=tip.offsetWidth,h=tip.offsetHeight,left=Math.min(window.innerWidth-w-8,Math.max(8,x-w/2)),top=y-h-12;if(top<8)top=y+18;tip.style.left=left+"px";tip.style.top=top+"px"}
+document.addEventListener("pointerover",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");if(t)showTip(t,e)});
+document.addEventListener("pointermove",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");if(t&&tip.style.display==="block")moveTip(e,t)});
+document.addEventListener("pointerout",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");if(t)tip.style.display="none"});
+document.addEventListener("focusin",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");if(t)showTip(t,e)});
+document.addEventListener("focusout",function(){tip.style.display="none"});
+
+/* ---------- gráficas ---------- */
+function niceStep(range,max){var s=[1,2,5,10,15,30,60];for(var i=0;i<s.length;i++){if(range/s[i]<=max)return s[i]}return 60}
+function lineChart(el,series,refs,opt){
+  var pts=[];series.forEach(function(s){pts=pts.concat(s.pts)});
+  if(!pts.length){el.innerHTML='<p class="empty">'+esc(opt.empty)+'</p>';return}
+  var W=Math.max(300,el.clientWidth||640),H=250,M={l:46,r:opt.right||88,t:14,b:34};
+  var ys=pts.map(function(p){return p.y}).concat(refs.map(function(r){return r.y}));
+  var y0=Math.min.apply(null,ys)-3,y1=Math.max.apply(null,ys)+3;
+  var step=niceStep(y1-y0,6);y0=Math.floor(y0/step)*step;y1=Math.ceil(y1/step)*step;
+  var xs=pts.map(function(p){return p.x.getTime()}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),day=864e5;
+  if(x1-x0<14*day){var c=(x0+x1)/2;x0=c-7*day;x1=c+7*day}else{var pad=(x1-x0)*.04;x0-=pad;x1+=pad}
+  function X(t){return M.l+(t-x0)/(x1-x0)*(W-M.l-M.r)}
+  function Y(v){return M.t+(v-y0)/(y1-y0)*(H-M.t-M.b)}
+  var o='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(opt.label)+'">';
+  for(var v=y0;v<=y1+.001;v+=step){o+='<line class="grid" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="svg-t" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+pace(v)+"</text>"}
+  var dates={},lastX=-99;
+  pts.slice().sort(function(a,b){return a.x-b.x}).forEach(function(p){var k=iso(p.x);if(dates[k])return;dates[k]=1;var px=X(p.x.getTime());
+    if(px-lastX>58){o+='<text class="svg-t" x="'+px+'" y="'+(H-10)+'" text-anchor="middle">'+p.x.getDate()+" "+MES[p.x.getMonth()]+"</text>";lastX=px}});
+  refs.forEach(function(r){o+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(r.y)+'" y2="'+Y(r.y)+'" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".65"/><text class="svg-t ink" x="'+(W-M.r+6)+'" y="'+(Y(r.y)+4)+'">'+esc(r.name)+"</text>"});
+  series.forEach(function(s){
+    var sp=s.pts.slice().sort(function(a,b){return a.x-b.x});
+    if(sp.length>1&&!s.noline)o+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linejoin="round" points="'+sp.map(function(p){return X(p.x.getTime())+","+Y(p.y)}).join(" ")+'"/>';
+    sp.forEach(function(p){o+='<circle cx="'+X(p.x.getTime())+'" cy="'+Y(p.y)+'" r="5" fill="'+(s.hollow?"var(--surface)":s.color)+'" stroke="'+(s.hollow?s.color:"var(--surface)")+'" stroke-width="2"/>';
+      o+='<circle cx="'+X(p.x.getTime())+'" cy="'+Y(p.y)+'" r="14" fill="transparent" tabindex="0" data-tip="'+esc(p.tip)+'" aria-label="'+esc(p.tip.replace(/<[^>]+>/g," "))+'"/>'});
+    var lp=sp[sp.length-1];if(opt.names&&lp)o+='<text class="svg-t ink" x="'+(X(lp.x.getTime())+10)+'" y="'+(Y(lp.y)-8)+'">'+esc(s.name)+"</text>"});
+  el.innerHTML=o+"</svg>"}
+function weeksChart(el,wk){
+  if(!wk.length){el.innerHTML='<p class="empty">Aún no hay plan cargado.</p>';return}
+  var W=Math.max(300,el.clientWidth||640),H=250,M={l:46,r:8,t:12,b:58};
+  var max=Math.max.apply(null,wk.map(function(w){return Math.max(w.plan,w.real)})),top=Math.ceil(max/500)*500||500,bw=(W-M.l-M.r)/wk.length;
+  function Y(v){return M.t+(1-v/top)*(H-M.t-M.b)}
+  var o='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Metros planificados y nadados por semana">';
+  for(var v=0;v<=top;v+=500){o+='<line class="grid" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="svg-t" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fm(v)+"</text>"}
+  var every=bw<18?2:1,td=today(),tags={"descarga":"D","test CSS":"T","simulacro":"S","afinado":"A"};
+  wk.forEach(function(w,i){
+    var x=M.l+i*bw,cur=td>=pd(w.ini)&&td<=pd(w.fin);
+    var tipTxt="<b>Semana "+w.n+"</b> ("+fdate(w.ini)+" - "+fdate(w.fin)+")<br>Plan: "+fm(w.plan)+" m<br>Hecho: "+fm(w.real)+" m"+(w.etiqueta?"<br>"+esc(w.etiqueta):"");
+    o+='<rect x="'+(x+bw*.11)+'" y="'+Y(w.plan)+'" width="'+bw*.78+'" height="'+Math.max(0,Y(0)-Y(w.plan))+'" rx="3" fill="var(--bar-plan)"'+(cur?' stroke="var(--ink)" stroke-width="1.5"':"")+"/>";
+    if(w.real>0)o+='<rect x="'+(x+bw*.28)+'" y="'+Y(w.real)+'" width="'+bw*.44+'" height="'+Math.max(0,Y(0)-Y(w.real))+'" rx="3" fill="var(--c1)"/>';
+    o+='<rect x="'+x+'" y="'+M.t+'" width="'+bw+'" height="'+(H-M.t-M.b)+'" fill="transparent" tabindex="0" data-tip="'+esc(tipTxt)+'" aria-label="'+esc(tipTxt.replace(/<[^>]+>/g," "))+'"/>';
+    if(i%every===0)o+='<text class="svg-t'+(cur?" ink":"")+'" x="'+(x+bw/2)+'" y="'+(H-M.b+14)+'" text-anchor="middle">'+w.n+"</text>";
+    if(tags[w.etiqueta])o+='<text class="svg-t ink" x="'+(x+bw/2)+'" y="'+(H-M.b+28)+'" text-anchor="middle" font-weight="600">'+tags[w.etiqueta]+"</text>"});
+  var ph={};wk.forEach(function(w,i){var k=w.fase.replace(/^\d+\s*/,"");(ph[k]=ph[k]||{a:i,b:i}).b=i});
+  Object.keys(ph).forEach(function(k){var a=M.l+ph[k].a*bw+2,b=M.l+(ph[k].b+1)*bw-2;
+    o+='<line x1="'+a+'" x2="'+b+'" y1="'+(H-14)+'" y2="'+(H-14)+'" stroke="var(--muted)" stroke-width="1.5"/><text class="svg-t" x="'+(a+b)/2+'" y="'+(H-2)+'" text-anchor="middle">'+esc(k)+"</text>"});
+  el.innerHTML=o+"</svg>"}
+
+/* ---------- Resumen ---------- */
+function renderResumen(){
+  var td=today(),days=Math.ceil((RACE-td)/864e5),w=weekOf(td),start=DB.semanas.filter(function(x){return x.n===1})[0];
+  var lastCss=DB.css.length?DB.css[DB.css.length-1]:null,sCount=DB.ses.length,lastS=DB.ses.length?DB.ses[DB.ses.length-1]:null;
+  var weekTxt=w&&w.n>=1?"Semana "+w.n+" de 20":(start&&td<pd(start.ini)?"Empieza el "+fdate(start.ini):(w?"Previa al plan":"Plan terminado"));
+  $("#kpis").innerHTML=
+    '<div class="kpi"><b>'+(days>0?fm(days):"0")+'</b><span>días hasta la prueba</span></div>'+
+    '<div class="kpi"><b>'+esc(weekTxt)+'</b><span>'+(w&&w.etiqueta?esc(w.etiqueta):"plan de 20 semanas")+"</span></div>"+
+    '<div class="kpi"><b>'+(lastCss?pace(lastCss.css):"–")+'</b><span>CSS actual por 100 m'+(lastCss?" ("+fdate(lastCss.fecha)+")":"")+"</span></div>"+
+    '<div class="kpi"><b>'+fm(sCount)+'</b><span>sesiones registradas'+(lastS?", la última el "+fdate(lastS.fecha):"")+"</span></div>";
+  var items=[];
+  if(lastS){var st=sessStats(lastS),p=planOf(lastS),q=st.u!=null?st.u:st.k,qn=st.u!=null?"series principales":"series a CSS";
+    var line="Última sesión, "+fdate(lastS.fecha)+": "+fm(sessMeters(lastS))+" m"+(lastS.dur?" en "+dur(lastS.dur):"")+".";
+    if(q!=null)line+=" Las "+qn+" salieron a "+pace(q)+" por 100 m"+(p&&p.obj&&st.u!=null?" frente a "+pace(p.obj)+" del plan ("+(q-p.obj>0?"+":"")+Math.round(q-p.obj)+" s)":"")+".";
+    items.push(line);
+    if(st.reg){var d=st.reg.drift;items.push("Regularidad en "+st.reg.label+" ("+st.reg.n+" repeticiones): la última fue "+(d>=0?"+":"")+d.toFixed(1)+" s por 100 m respecto a la primera. "+(Math.abs(d)<=2?"Buen reparto del esfuerzo.":(d>0?"Saliste algo rápida: reparte mejor el ritmo.":"Acabaste más rápida que empezaste: puedes salir un poco más fuerte.")))}}
+  if(lastCss){var gap=lastCss.css-TARGET_CSS;items.push("CSS de "+pace(lastCss.css)+" por 100 m. Para sostener 1:40 en 1.900 m hace falta bajar a unos 1:38"+(gap>0?": faltan "+Math.round(gap)+" s por 100 m.":": ya llegas.")+" El próximo test está previsto en las semanas 4 y 12.")}
+  var cur=w?weekTotals().filter(function(x){return x.n===w.n})[0]:null;
+  if(cur)items.push("Esta semana: "+fm(cur.real)+" de "+fm(cur.plan)+" m planificados.");
+  if(!items.length)items.push("Todavía no hay sesiones registradas.");
+  $("#read").innerHTML=items.map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+  var u=[],k=[];
+  DB.ses.forEach(function(s){var st=sessStats(s),pl=planOf(s),label=(pl?"S"+pl.semana+" ":"")+(s.tipo||"")+" · "+fm(sessMeters(s))+" m";
+    if(st.u!=null)u.push({x:pd(s.fecha),y:st.u,tip:"<b>"+fdate(s.fecha)+"</b> · series principales<br>"+pace(st.u)+" por 100 m ("+st.nu+" series)<br>"+esc(label)});
+    if(st.k!=null)k.push({x:pd(s.fecha),y:st.k,tip:"<b>"+fdate(s.fecha)+"</b> · series a CSS<br>"+pace(st.k)+" por 100 m ("+st.nk+" series)<br>"+esc(label)})});
+  var cs=getComputedStyle(document.documentElement),c1=cs.getPropertyValue("--c1").trim(),c2=cs.getPropertyValue("--c2").trim();
+  lineChart($("#ch-pace"),[{name:"Principales",color:c1,pts:u},{name:"A CSS",color:c2,pts:k}],[{y:TARGET_PACE,name:"Objetivo 1:40"}],{label:"Ritmo por sesión en segundos por 100 metros",names:true,empty:"Aún no hay series principales registradas."});
+  $("#lg-pace").innerHTML='<span><i style="background:var(--c1)"></i>Series principales (ritmo objetivo del plan)</span><span><i style="background:var(--c2)"></i>Series a CSS (100 a ritmo de umbral)</span>';
+  weeksChart($("#ch-weeks"),weekTotals());
+  $("#lg-weeks").innerHTML='<span><i style="background:var(--bar-plan)"></i>Plan</span><span><i style="background:var(--c1)"></i>Hecho</span><span>D descarga · T test CSS · S simulacro · A afinado</span>';
+  var cp=DB.css.map(function(c){return {x:pd(c.fecha),y:c.css,tip:"<b>Test del "+fdate(c.fecha)+"</b><br>CSS "+pace(c.css)+" por 100 m<br>400 m en "+dur(c.t4)+", 200 m en "+dur(c.t2)}});
+  lineChart($("#ch-css"),[{name:"CSS",color:c1,pts:cp}],[{y:TARGET_CSS,name:"CSS objetivo 1:38"}],{label:"CSS por test en segundos por 100 metros",names:false,right:112,empty:"Aún no hay tests de CSS."})}
+
+/* ---------- semanas, carga y gráficas de los tres deportes ---------- */
+var WSTART=new Date(2026,8,28), WEND=new Date(2027,2,21), PB5K=1316, GOAL5K=255, DEP=["Natacion","Bici","Carrera"];
+var DEPN={Natacion:"Natación",Bici:"Bici",Carrera:"Carrera"}, DEPC={Natacion:"var(--c1)",Bici:"var(--c2)",Carrera:"var(--c3)"};
+function f1(n){return (Math.round(n*10)/10).toString().replace(".",",")}
+function timeline(){var out=[],d=new Date(WSTART);
+  while(d<=WEND){var e=new Date(d);e.setDate(e.getDate()+6);
+    out.push({ini:iso(d),fin:iso(e),lab:d.getDate()+"/"+(d.getMonth()+1),title:"Semana del "+fdate(iso(d)),fase:"",etiqueta:"",n:null,pkm:0,ph:0,a:{}});
+    d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)}
+  return out}
+function idxOf(tl,f){for(var i=0;i<tl.length;i++){if(f>=tl[i].ini&&f<=tl[i].fin)return i}return -1}
+function weekAgg(){var tl=timeline();
+  DB.act.forEach(function(a){var i=idxOf(tl,a.fecha);if(i<0)return;var g=tl[i].a[a.dep]=tl[i].a[a.dep]||{n:0,m:0,s:0,e:0};g.n++;g.m+=a.d||0;g.s+=a.t||0;g.e+=a.fe||0});
+  DB.rplan.forEach(function(p){var i=idxOf(tl,p.ini);if(i<0)return;var w=tl[i];w.fase=p.fase;w.etiqueta=p.etiqueta||"";w.n=p.semana;w.pkm=p.km;w.ph=p.h;w.title="Semana "+p.semana+" del plan ("+fdate(p.ini)+" - "+fdate(p.fin)+")"});
+  return tl}
+function g(w,dep){return w.a[dep]||{n:0,m:0,s:0,e:0}}
+function wkEffort(w){return DEP.reduce(function(a,d){return a+g(w,d).e},0)}
+function curIdx(tl){var i=idxOf(tl,iso(today()));return i<0?tl.length-1:i}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function barsChart(el,wk,o){
+  var W=Math.max(300,el.clientWidth||640),H=250,M={l:46,r:8,t:12,b:58};
+  var max=Math.max.apply(null,wk.map(function(w){return Math.max(o.plan(w),o.real(w))})),st=o.step,top=Math.ceil(max/st)*st||st,bw=(W-M.l-M.r)/wk.length;
+  function Y(v){return M.t+(1-v/top)*(H-M.t-M.b)}
+  var s='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(o.label)+'">';
+  for(var v=0;v<=top;v+=st){s+='<line class="grid" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="svg-t" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+o.fmt(v)+"</text>"}
+  var every=Math.max(1,Math.ceil(38/bw)),td=iso(today()),tags={"descarga":"D","carrera":"C","campus Calpe":"K"},ph={};
+  wk.forEach(function(w,i){
+    var x=M.l+i*bw,cur=td>=w.ini&&td<=w.fin,p=o.plan(w),r=o.real(w);
+    var tt="<b>"+esc(w.title)+"</b>"+(w.etiqueta?"<br>"+esc(w.etiqueta):"")+"<br>"+(p?"Plan: "+o.fmt(p)+o.unit+"<br>":"")+"Hecho: "+o.fmt(r)+o.unit;
+    if(p>0)s+='<rect x="'+(x+bw*.11)+'" y="'+Y(p)+'" width="'+bw*.78+'" height="'+Math.max(0,Y(0)-Y(p))+'" rx="3" fill="var(--bar-plan)"/>';
+    if(r>0)s+='<rect x="'+(x+bw*.28)+'" y="'+Y(r)+'" width="'+bw*.44+'" height="'+Math.max(0,Y(0)-Y(r))+'" rx="3" fill="'+o.color+'"/>';
+    s+='<rect x="'+x+'" y="'+M.t+'" width="'+bw+'" height="'+(H-M.t-M.b)+'" fill="transparent" tabindex="0" data-tip="'+esc(tt)+'" aria-label="'+esc(tt.replace(/<[^>]+>/g," "))+'"/>';
+    if(i%every===0||cur)s+='<text class="svg-t'+(cur?" ink":"")+'" x="'+(x+bw/2)+'" y="'+(H-M.b+14)+'" text-anchor="middle"'+(cur?' font-weight="600"':"")+">"+esc(w.lab)+"</text>";
+    if(cur)s+='<line x1="'+(x+bw*.2)+'" x2="'+(x+bw*.8)+'" y1="'+(H-M.b+19)+'" y2="'+(H-M.b+19)+'" stroke="var(--ink)" stroke-width="2"/>';
+    if(tags[w.etiqueta])s+='<text class="svg-t ink" x="'+(x+bw/2)+'" y="'+(H-M.b+32)+'" text-anchor="middle" font-weight="600">'+tags[w.etiqueta]+"</text>";
+    if(w.fase){var k=w.fase.replace(/^\d+\s*/,"");(ph[k]=ph[k]||{a:i,b:i}).b=i}});
+  Object.keys(ph).forEach(function(k){var a=M.l+ph[k].a*bw+2,b=M.l+(ph[k].b+1)*bw-2;
+    s+='<line x1="'+a+'" x2="'+b+'" y1="'+(H-14)+'" y2="'+(H-14)+'" stroke="var(--muted)" stroke-width="1.5"/>'+((b-a)>=k.length*6.6+6?'<text class="svg-t" x="'+(a+b)/2+'" y="'+(H-2)+'" text-anchor="middle">'+esc(k)+"</text>":"")});
+  el.innerHTML=s+"</svg>"}
+function stackChart(el,wk){
+  var W=Math.max(300,el.clientWidth||640),H=250,M={l:46,r:8,t:12,b:34};
+  var max=Math.max.apply(null,wk.map(wkEffort).concat([1])),st=max>800?200:(max>400?100:50),top=Math.ceil(max/st)*st||st,bw=(W-M.l-M.r)/wk.length;
+  function Y(v){return M.t+(1-v/top)*(H-M.t-M.b)}
+  var s='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Esfuerzo semanal de natación, bici y carrera">',td=iso(today()),every=Math.max(1,Math.ceil(38/bw));
+  for(var v=0;v<=top;v+=st){s+='<line class="grid" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="svg-t" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+"</text>"}
+  wk.forEach(function(w,i){var x=M.l+i*bw,acc=0,cur=td>=w.ini&&td<=w.fin,tot=wkEffort(w);
+    var tt="<b>"+esc(w.title)+"</b><br>"+DEP.map(function(d){return DEPN[d]+": "+fm(g(w,d).e)}).join("<br>")+"<br>Total: "+fm(tot);
+    DEP.forEach(function(d){var e=g(w,d).e;if(e<=0)return;var y0=Y(acc),y1=Y(acc+e);acc+=e;
+      s+='<rect x="'+(x+bw*.18)+'" y="'+y1+'" width="'+bw*.64+'" height="'+Math.max(0,y0-y1)+'" fill="'+DEPC[d]+'" stroke="var(--surface)" stroke-width="2"/>'});
+    s+='<rect x="'+x+'" y="'+M.t+'" width="'+bw+'" height="'+(H-M.t-M.b)+'" fill="transparent" tabindex="0" data-tip="'+esc(tt)+'" aria-label="'+esc(tt.replace(/<[^>]+>/g," "))+'"/>';
+    if(i%every===0||cur)s+='<text class="svg-t'+(cur?" ink":"")+'" x="'+(x+bw/2)+'" y="'+(H-12)+'" text-anchor="middle"'+(cur?' font-weight="600"':"")+">"+esc(w.lab)+"</text>"});
+  el.innerHTML=s+"</svg>"}
+function lastRows(dep,n){return DB.act.filter(function(a){return a.dep===dep}).slice(-n).reverse()}
+function actTable(rows,cols){
+  if(!rows.length)return '<p class="empty">Aún no hay actividades importadas.</p>';
+  return '<div class="tablewrap"><table><thead><tr>'+cols.map(function(c){return "<th"+(c.n?' class="n"':"")+">"+esc(c.h)+"</th>"}).join("")+"</tr></thead><tbody>"+
+    rows.map(function(a){return "<tr>"+cols.map(function(c){return "<td"+(c.n?' class="n"':"")+">"+c.f(a)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
+
+function renderSemana(){
+  var tl=weekAgg(),ci=curIdx(tl),cur=tl[ci],prev=tl.slice(Math.max(0,ci-4),ci),td=today();
+  var dRace=Math.ceil((RACE-td)/864e5),d5k=Math.ceil((WEND-td)/864e5);
+  var eNow=wkEffort(cur),eAvg=mean(prev.map(wkEffort)),hNow=DEP.reduce(function(a,d){return a+g(cur,d).s},0)/3600;
+  $("#s-kpis").innerHTML=
+    '<div class="kpi"><b>'+fm(Math.max(0,d5k))+'</b><span>días hasta el 5K del 21 de marzo</span></div>'+
+    '<div class="kpi"><b>'+fm(Math.max(0,dRace))+'</b><span>días hasta el Half de Sevilla</span></div>'+
+    '<div class="kpi"><b>'+fm(eNow)+'</b><span>esfuerzo esta semana (media de las 4 anteriores: '+fm(eAvg)+")</span></div>"+
+    '<div class="kpi"><b>'+f1(hNow)+' h</b><span>de natación, bici y carrera esta semana</span></div>';
+  var it=[];
+  if(!DB.act.length)it.push("Todavía no hay actividades importadas de Strava.");
+  else{
+    DEP.forEach(function(d){var n=mean(prev.map(function(w){return g(w,d).n}));
+      it.push(DEPN[d]+": "+f1(n)+" sesiones por semana de media en las 4 semanas anteriores"+(d==="Natacion"?" (el plan pide 2).":d==="Carrera"?" (el plan pide 3 desde el 14 de diciembre).":"."))});
+    var km=mean(prev.map(function(w){return g(w,"Carrera").m/1000}));
+    it.push("Carrera: "+f1(km)+" km por semana de media; la semana 1 del plan pide 21 km.");
+    if(eAvg>0)it.push(eNow>eAvg*1.3?"Esta semana ya llevas un 30% más de esfuerzo que tu media. Cuida la recuperación.":(eNow<eAvg*.5&&cur.fin>=iso(td)?"Esta semana va ligera comparada con tu media; todavía puede cambiar.":"La carga de esta semana está en línea con tu media."))}
+  $("#s-read").innerHTML=it.map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+  stackChart($("#ch-load"),tl.slice(0,ci+1));
+  $("#lg-load").innerHTML=DEP.map(function(d){return '<span><i style="background:'+DEPC[d]+'"></i>'+DEPN[d]+"</span>"}).join("");
+  var rows=tl.slice(Math.max(0,ci-7),ci+1).reverse();
+  $("#s-table").innerHTML='<div class="tablewrap"><table><thead><tr><th>Semana</th><th class="n">Natación</th><th class="n">Carrera</th><th class="n">Bici</th><th class="n">Fuerza</th><th class="n">Esfuerzo</th></tr></thead><tbody>'+
+    rows.map(function(w){var n=g(w,"Natacion"),r=g(w,"Carrera"),b=g(w,"Bici"),f=g(w,"Fuerza");
+      return "<tr><td>"+esc(fdate(w.ini)+" - "+fdate(w.fin))+(w.ini<=iso(td)&&w.fin>=iso(td)?' <span class="pill good">esta semana</span>':"")+'</td><td class="n">'+n.n+" · "+fm(n.m)+' m</td><td class="n">'+r.n+" · "+f1(r.m/1000)+' km</td><td class="n">'+b.n+" · "+f1(b.s/3600)+' h</td><td class="n">'+f.n+'</td><td class="n"><b>'+fm(wkEffort(w))+"</b></td></tr>"}).join("")+"</tbody></table></div>"}
+
+function renderCarrera(){
+  var tl=weekAgg(),ci=curIdx(tl),cur=tl[ci],td=today(),d5k=Math.ceil((WEND-td)/864e5);
+  var runs=DB.act.filter(function(a){return a.dep==="Carrera"}),last28=runs.filter(function(a){return (td-pd(a.fecha))/864e5<=28&&a.d>=8000});
+  var tm=last28.reduce(function(a,r){return a+r.t},0),dm=last28.reduce(function(a,r){return a+r.d},0),easy=dm?tm/(dm/1000):null;
+  var kmNow=g(cur,"Carrera").m/1000;
+  $("#r-kpis").innerHTML=
+    '<div class="kpi"><b>'+dur(PB5K)+'</b><span>mejor 5K, 21 mar 2026 ('+pace(PB5K/5)+' por km)</span></div>'+
+    '<div class="kpi"><b>21:15</b><span>objetivo, 4:15 por km</span></div>'+
+    '<div class="kpi"><b>'+fm(Math.max(0,d5k))+'</b><span>días hasta el 5K del 21 de marzo</span></div>'+
+    '<div class="kpi"><b>'+f1(kmNow)+(cur.pkm?" de "+fm(cur.pkm):"")+' km</b><span>esta semana'+(cur.pkm?" frente al plan":"")+"</span></div>"+
+    '<div class="kpi"><b>'+(easy?pace(easy):"–")+'</b><span>ritmo medio de tus rodajes largos, últimos 28 días</span></div>';
+  barsChart($("#ch-runkm"),tl,{plan:function(w){return w.pkm||0},real:function(w){return g(w,"Carrera").m/1000},step:10,fmt:function(v){return String(Math.round(v))},unit:" km",color:"var(--c3)",label:"Kilómetros de carrera por semana, plan y real"});
+  $("#lg-runkm").innerHTML='<span><i style="background:var(--bar-plan)"></i>Plan</span><span><i style="background:var(--c3)"></i>Corrido</span><span>D descarga · K campus · C carrera</span>';
+  var long=[],short=[];
+  runs.forEach(function(a){if(!a.pace||a.d<2000)return;var p={x:pd(a.fecha),y:a.pace,tip:"<b>"+esc(fdate(a.fecha))+"</b><br>"+pace(a.pace)+" por km · "+f1(a.d/1000)+" km<br>"+esc(a.nombre)};(a.d>=8000?long:short).push(p)});
+  var c3=getComputedStyle(document.documentElement).getPropertyValue("--c3").trim();
+  lineChart($("#ch-runpace"),[{name:"Rodajes",color:c3,pts:long},{name:"Tramos cortos",color:c3,pts:short,hollow:true,noline:true}],[{y:GOAL5K,name:"Objetivo 4:15"}],{label:"Ritmo de cada carrera en segundos por kilómetro",names:false,empty:"Aún no hay carreras importadas."});
+  $("#lg-runpace").innerHTML='<span><i style="background:var(--c3)"></i>Rodajes de 8 km o más (línea)</span><span><i style="background:var(--surface);border:2px solid var(--c3);width:8px;height:8px;border-radius:50%"></i>Tramos de menos de 8 km, sobre todo de duatlón (puntos)</span>';
+  $("#r-plan").innerHTML=DB.rplan.length?'<div class="tablewrap"><table><thead><tr><th>Sem</th><th>Fechas</th><th>Martes</th><th>Viernes</th><th>Domingo</th><th class="n">Km plan</th><th class="n">Km real</th></tr></thead><tbody>'+
+    DB.rplan.map(function(p){var w=tl[idxOf(tl,p.ini)],real=w?g(w,"Carrera").m/1000:0,isCur=iso(td)>=p.ini&&iso(td)<=p.fin;
+      return '<tr'+(isCur?' style="background:var(--soft)"':"")+"><td>"+p.semana+"</td><td>"+esc(fdate(p.ini)+" - "+fdate(p.fin))+(p.etiqueta?' <span class="pill neutral">'+esc(p.etiqueta)+"</span>":"")+(isCur?' <span class="pill good">esta semana</span>':"")+"</td><td>"+esc(p.martes)+"</td><td>"+esc(p.viernes)+"</td><td>"+esc(p.domingo)+'</td><td class="n">'+fm(p.km)+'</td><td class="n">'+(iso(td)>=p.ini?f1(real):"–")+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="empty">El plan se cargará cuando conecte con Supabase.</p>';
+  $("#r-list").innerHTML=actTable(lastRows("Carrera",12),[{h:"Fecha",f:function(a){return esc(fdate(a.fecha))}},{h:"Carrera",f:function(a){return esc(a.nombre)}},{h:"Km",n:1,f:function(a){return f1(a.d/1000)}},{h:"Ritmo",n:1,f:function(a){return a.pace?pace(a.pace):"–"}},{h:"Desnivel",n:1,f:function(a){return fm(a.des)+" m"}},{h:"Esfuerzo",n:1,f:function(a){return a.fe==null?"–":a.fe}}])}
+
+function renderBici(){
+  var tl=weekAgg(),ci=curIdx(tl),cur=tl[ci],prev=tl.slice(Math.max(0,ci-4),ci),td=today();
+  var rides=DB.act.filter(function(a){return a.dep==="Bici"&&a.d>0}),longest=rides.reduce(function(m,a){return !m||a.d>m.d?a:m},null);
+  var km4=prev.reduce(function(a,w){return a+g(w,"Bici").m/1000},0);
+  $("#b-kpis").innerHTML=
+    '<div class="kpi"><b>'+f1(g(cur,"Bici").s/3600)+(cur.ph?" de "+f1(cur.ph):"")+' h</b><span>esta semana'+(cur.ph?" frente al plan":"")+"</span></div>"+
+    '<div class="kpi"><b>'+f1(mean(prev.map(function(w){return g(w,"Bici").s/3600})))+' h</b><span>por semana de media, 4 semanas anteriores</span></div>'+
+    '<div class="kpi"><b>'+fm(km4)+' km</b><span>en las 4 semanas anteriores</span></div>'+
+    '<div class="kpi"><b>'+(longest?f1(longest.d/1000)+" km":"–")+'</b><span>salida más larga'+(longest?", "+esc(fdate(longest.fecha)):"")+"</span></div>";
+  barsChart($("#ch-bikeh"),tl,{plan:function(w){return w.ph||0},real:function(w){return g(w,"Bici").s/3600},step:2,fmt:function(v){return f1(v)},unit:" h",color:"var(--c2)",label:"Horas de bici por semana, plan y real"});
+  $("#lg-bikeh").innerHTML='<span><i style="background:var(--bar-plan)"></i>Plan de curiosidad</span><span><i style="background:var(--c2)"></i>Pedaleado</span><span>D descarga · K campus · C carrera</span>';
+  $("#b-list").innerHTML=actTable(lastRows("Bici",12),[{h:"Fecha",f:function(a){return esc(fdate(a.fecha))}},{h:"Salida",f:function(a){return esc(a.nombre)}},{h:"Km",n:1,f:function(a){return a.d?f1(a.d/1000):"rodillo"}},{h:"Horas",n:1,f:function(a){return f1(a.t/3600)}},{h:"Km/h",n:1,f:function(a){return a.vel?f1(a.vel):"–"}},{h:"Desnivel",n:1,f:function(a){return fm(a.des)+" m"}},{h:"Esfuerzo",n:1,f:function(a){return a.fe==null?"–":a.fe}}])}
+
+/* ---------- Historial ---------- */
+function renderHistorial(){
+  var h=DB.ses.slice().reverse();
+  if(!h.length){$("#hist").innerHTML='<p class="empty">No hay sesiones registradas. Añade la primera desde Registrar.</p>'}
+  else{
+    var o='<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Sesión</th><th class="n">Metros</th><th class="n">Tiempo</th><th class="n">Ritmo medio</th><th>Series de calidad</th><th>Regularidad</th><th class="n">FC</th><th class="n">Esf.</th></tr></thead><tbody>';
+    h.forEach(function(s){
+      var st=sessStats(s),p=planOf(s),q=st.u!=null?pace(st.u)+" (principales)":(st.k!=null?pace(st.k)+" (a CSS)":"–"),rg="–";
+      if(st.reg){var d=st.reg.drift;rg='<span class="pill '+(Math.abs(d)<=2?"good":"warn")+'">'+(d>=0?"+":"")+d.toFixed(1)+" s</span>"}
+      var open=!!openRows[s.id];
+      o+='<tr class="sess" data-id="'+s.id+'" tabindex="0" aria-expanded="'+open+'"><td>'+fdate(s.fecha)+"</td><td>"+esc((p?"S"+p.semana+" · ":"")+(s.tipo||""))+'</td><td class="n">'+fm(sessMeters(s))+'</td><td class="n">'+dur(s.dur)+'</td><td class="n">'+pace(s.rm)+"</td><td>"+q+"</td><td>"+rg+'</td><td class="n">'+(s.fc==null?"–":s.fc)+'</td><td class="n">'+(s.rpe==null?"–":s.rpe)+"</td></tr>";
+      if(open){var rows=seriesOf(s.id);
+        o+='<tr class="det"><td colspan="9">'+(s.notas?'<p style="margin:0 0 8px">'+esc(s.notas)+"</p>":"")+(s.mat?'<p style="margin:0 0 8px;color:var(--muted)">Material: '+esc(s.mat)+"</p>":"");
+        if(rows.length){o+='<div class="tablewrap"><table><thead><tr><th>#</th><th>Bloque</th><th class="n">Metros</th><th class="n">Tiempo</th><th class="n">/100 m</th><th class="n">Descanso</th><th class="n">FC</th><th class="n">SWOLF</th><th>Nota</th></tr></thead><tbody>';
+          rows.forEach(function(r){o+="<tr><td>"+r.o+"</td><td>"+esc(r.b)+'</td><td class="n">'+fm(r.d)+'</td><td class="n">'+dur(r.t)+'</td><td class="n">'+pace(r.t*100/r.d)+'</td><td class="n">'+(r.rest==null?"–":Math.round(r.rest)+" s")+'</td><td class="n">'+(r.fc==null?"–":r.fc)+'</td><td class="n">'+(r.sw==null?"–":r.sw)+"</td><td>"+esc(r.nota||"")+"</td></tr>"});
+          o+="</tbody></table></div>"}else o+='<p class="empty" style="padding:4px 0">Sin series registradas.</p>';
+        o+='<p style="margin:10px 0 0" id="dz-'+s.id+'"><button class="btn ghost small del" data-id="'+s.id+'" type="button">Borrar sesión</button></p></td></tr>'}});
+    $("#hist").innerHTML=o+"</tbody></table></div>"}
+  var c=DB.css.slice().reverse();
+  $("#css-list").innerHTML=c.length?'<div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="n">400 m</th><th class="n">200 m</th><th class="n">CSS por 100 m</th><th>Notas</th></tr></thead><tbody>'+c.map(function(x){return "<tr><td>"+fdate(x.fecha)+'</td><td class="n">'+dur(x.t4)+'</td><td class="n">'+dur(x.t2)+'</td><td class="n"><b>'+pace(x.css)+"</b></td><td>"+esc(x.notas||"")+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="empty">Todavía no hay tests.</p>'}
+
+/* ---------- Plan ---------- */
+function renderPlan(){return;
+  if(!DB.semanas.length){$("#plan").innerHTML='<p class="empty">El plan se cargará cuando conecte con Supabase.</p>';return}
+  var td=today();
+  $("#plan").innerHTML=DB.semanas.map(function(w){
+    var cur=td>=pd(w.ini)&&td<=pd(w.fin),ps=DB.plan.filter(function(p){return p.semana===w.n});
+    return '<article class="week'+(cur?" cur":"")+'" id="pw-'+w.n+'"><header><h3>'+(w.n===0?"Sesión larga de hoy":"Semana "+w.n)+'</h3><span class="d">'+fdate(w.ini)+(w.ini!==w.fin?" - "+fdate(w.fin):"")+" · "+esc(w.fase.replace(/^\d+\s*/,""))+"</span>"+(w.etiqueta&&w.n>0?'<span class="pill neutral">'+esc(w.etiqueta)+"</span>":"")+(cur?'<span class="pill good">esta semana</span>':"")+"</header>"+
+      ps.map(function(p){var done=DB.ses.some(function(s){return s.plan_id===p.id});
+        return '<div class="ps"><span class="code">'+esc(p.sesion)+'</span><span class="txt">'+esc(p.txt)+"</span><span class=\"m\">"+fm(p.m)+" m "+(done?'<span class="pill good">hecha</span>':'<button class="btn ghost small reg" data-p="'+p.id+'" type="button">Registrar</button>')+"</span></div>"}).join("")+"</article>"}).join("")}
+
+/* ---------- Formularios ---------- */
+var BLOQUES=[["calentamiento","Calentamiento"],["técnica","Técnica"],["rápido","50 rápido"],["CSS","A CSS"],["principal","Ritmo objetivo (principal)"],["pull aeróbico","Pull o aeróbico"],["continuo","Continuo"],["test CSS","Test CSS"],["vuelta a la calma","Vuelta a la calma"]];
+function bloqueOpts(sel){return BLOQUES.map(function(b){return '<option value="'+esc(b[0])+'"'+(b[0]===sel?" selected":"")+">"+esc(b[1])+"</option>"}).join("")}
+function addRow(v){v=v||{};
+  var d=document.createElement("div");d.className="srow";d.setAttribute("data-row","1");
+  d.innerHTML='<select class="s-b" aria-label="Bloque">'+bloqueOpts(v.b||"principal")+'</select><input class="s-d" inputmode="numeric" aria-label="Metros" value="'+esc(v.d||"")+'"><input class="s-t" aria-label="Tiempo" placeholder="m:ss.s" value="'+esc(v.t||"")+'"><input class="s-r" inputmode="numeric" aria-label="Descanso en segundos" value="'+esc(v.r||"")+'"><input class="s-fc" inputmode="numeric" aria-label="Frecuencia cardiaca" value="'+esc(v.fc||"")+'"><span class="s-pace">–</span><button type="button" class="x" aria-label="Quitar serie">×</button>';
+  $("#series").appendChild(d);rowPace(d)}
+function rowPace(r){var d=num(r.querySelector(".s-d").value),t=parseT(r.querySelector(".s-t").value);r.querySelector(".s-pace").textContent=d>0&&t?pace(t*100/d):"–"}
+function resetForm(){$("#f-ses").reset();$$("#series [data-row]").forEach(function(r){r.remove()});$("#f-fecha").value=iso(today());fillPlanSelect();addRow({b:"calentamiento"});addRow()}
+function fillPlanSelect(sel){
+  var d=$("#f-fecha").value?pd($("#f-fecha").value):today(),w=weekOf(d),o='<option value="">Sin sesión del plan</option>',pick="";
+  DB.plan.forEach(function(p){var wk=DB.semanas.filter(function(x){return x.n===p.semana})[0],done=DB.ses.some(function(s){return s.plan_id===p.id});
+    o+='<option value="'+p.id+'">'+(p.semana===0?"Previa":"S"+p.semana)+" · "+esc(p.sesion)+" · "+fm(p.m)+" m"+(done?" (hecha)":"")+"</option>";
+    if(!pick&&w&&p.semana===w.n&&!done)pick=String(p.id)});
+  $("#f-plan").innerHTML=o;$("#f-plan").value=sel||pick;onPlan()}
+function onPlan(){
+  var id=$("#f-plan").value,p=DB.plan.filter(function(x){return String(x.id)===id})[0],ref=$("#plan-ref");
+  if(!p){ref.hidden=true;return}
+  ref.hidden=false;ref.innerHTML="<b>Plan:</b> "+esc(p.txt)+" — "+fm(p.m)+" m";
+  var t=$("#f-tipo"),has=Array.prototype.some.call(t.options,function(o){return o.value===p.sesion});if(has)t.value=p.sesion}
+function q(s){return "'"+String(s).replace(/'/g,"''")+"'"}
+function sn(x,t){return x==null||!isFinite(x)?"null::"+t:Number(x)+"::"+t}
+function saveSession(ev){
+  ev.preventDefault();
+  var fecha=$("#f-fecha").value,rows=[];
+  $$("#series [data-row]").forEach(function(r,i){var d=num(r.querySelector(".s-d").value),t=parseT(r.querySelector(".s-t").value);
+    if(!d&&!t)return;rows.push({o:rows.length+1,b:r.querySelector(".s-b").value,d:d,t:t,rest:parseT(r.querySelector(".s-r").value),fc:num(r.querySelector(".s-fc").value)})});
+  for(var i=0;i<rows.length;i++){if(!(rows[i].d>0)||!(rows[i].t>0)){toast("La serie "+(i+1)+" necesita metros y tiempo.");return}}
+  var metros=num($("#f-metros").value);if(metros==null&&rows.length)metros=rows.reduce(function(a,r){return a+r.d},0);
+  if(!fecha){toast("Falta la fecha.");return}
+  if(!(metros>0)){toast("Indica los metros totales o añade series.");return}
+  var dsec=parseT($("#f-dur").value),rm=dsec&&metros?Math.round(dsec*1000/metros*10)/10:null;
+  var planId=$("#f-plan").value?Number($("#f-plan").value):null;
+  var sesSql="insert into public.nat_sesiones(fecha,plan_id,tipo,metros_real,duracion_s,ritmo_medio_100_s,fc_media,swolf_medio,rpe,material,notas,fuente) values ("+
+    q(fecha)+"::date,"+sn(planId,"bigint")+","+q($("#f-tipo").value)+","+sn(metros,"int")+","+sn(dsec==null?null:Math.round(dsec),"int")+","+sn(rm,"numeric")+","+sn(num($("#f-fc").value),"int")+","+sn(num($("#f-swolf").value),"numeric")+","+sn(num($("#f-rpe").value),"smallint")+","+($("#f-mat").value.trim()?q($("#f-mat").value.trim()):"null::text")+","+($("#f-notas").value.trim()?q($("#f-notas").value.trim()):"null::text")+",'página'";
+  sesSql+=") returning id";
+  var sql;
+  if(rows.length){
+    var vals=rows.map(function(r){return "("+r.o+"::int,"+q(r.b)+"::text,"+sn(r.d,"int")+","+sn(r.t,"numeric")+","+sn(r.rest,"numeric")+","+sn(r.fc,"int")+")"}).join(",");
+    sql="with s as ("+sesSql+"), r as (insert into public.nat_series(sesion_id,orden,bloque,distancia_m,tiempo_s,descanso_s,fc_media) select s.id, v.o, v.b, v.d, v.t, v.rest, v.fc from s, (values "+vals+") as v(o,b,d,t,rest,fc) returning 1) select (select id from s) as id, (select count(*) from r) as series"}
+  else sql="with s as ("+sesSql+") select id, 0 as series from s";
+  var btn=$("#save");btn.disabled=true;btn.textContent="Guardando…";
+  run(sql).then(function(r){toast("Sesión guardada"+(r[0]&&r[0].series?" con "+r[0].series+" series":"")+".");resetForm();return load().then(function(){go("historial")})})
+    .catch(function(e){showGate(explain(e));toast("No se guardó la sesión.")})
+    .then(function(){btn.disabled=false;btn.textContent="Guardar sesión"})}
+function cssPreview(){var a=parseT($("#c-400").value),b=parseT($("#c-200").value),p=$("#c-prev");
+  if(!a||!b){p.textContent="Introduce los dos tiempos para ver tu CSS.";return}
+  if(a<=b){p.textContent="El tiempo de 400 m debe ser mayor que el de 200 m.";return}
+  var c=(a-b)/2;p.innerHTML="<b>CSS: "+pace(c)+" por 100 m</b> ("+(Math.round(c*10)/10)+" s). Para sostener 1:40 en 1.900 m hace falta bajar a unos 1:38."}
+function saveCss(ev){ev.preventDefault();
+  var a=parseT($("#c-400").value),b=parseT($("#c-200").value),f=$("#c-fecha").value;
+  if(!f||!a||!b||a<=b){toast("Revisa la fecha y los dos tiempos.");return}
+  var btn=$("#c-save");btn.disabled=true;
+  run("insert into public.nat_tests_css(fecha,t400_s,t200_s,notas) values ("+q(f)+"::date,"+sn(a,"numeric")+","+sn(b,"numeric")+",'página') returning id")
+    .then(function(){toast("Test guardado.");$("#f-css").reset();$("#c-fecha").value=iso(today());cssPreview();return load()})
+    .catch(function(e){showGate(explain(e));toast("No se guardó el test.")})
+    .then(function(){btn.disabled=false})}
+
+/* ---------- navegación y eventos ---------- */
+var VIEWS=["semana","resumen","carrera","bici","analisis","plan","alim","dieta"];
+/* ---------- Análisis ---------- */
+function numChart(el,series,o){
+  var pts=[];series.forEach(function(q){pts=pts.concat(q.pts)});
+  if(!pts.length){el.innerHTML='<p class="empty">'+esc(o.empty)+'</p>';return}
+  var W=Math.max(300,el.clientWidth||640),H=240,M={l:44,r:o.right||10,t:12,b:30};
+  var ys=pts.map(function(q){return q.y}),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  if(o.zero!==false&&y0>0)y0=0;var pad=(y1-y0)*.08||1;y1+=pad;if(y0!==0)y0-=pad;
+  if(y1-y0<1e-9)y1=y0+1;var raw=(y1-y0)/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),nn=raw/mag,step=(nn<=1?1:nn<=2?2:nn<=2.5?2.5:nn<=5?5:10)*mag;y0=Math.floor(y0/step)*step;y1=Math.ceil(y1/step)*step;
+  var xs=pts.map(function(q){return q.x.getTime()}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);if(x1===x0)x1=x0+864e5;
+  function X(t){return M.l+(t-x0)/(x1-x0)*(W-M.l-M.r)}function Y(v){return M.t+(y1-v)/(y1-y0)*(H-M.t-M.b)}
+  var f=o.fmt||function(v){return String(v)};
+  var h='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(o.label)+'">';
+  for(var v=y0;v<=y1+.001;v+=step)h+='<line class="grid" x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="svg-t" x="'+(M.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+f(v)+"</text>";
+  var span=(x1-x0)/864e5,every=span>120?28:span>50?14:7,lastX=-99,d=new Date(x0);
+  for(var t=x0;t<=x1;t+=every*864e5){var dd=new Date(t),px=X(t);if(px-lastX>52){h+='<text class="svg-t" x="'+px+'" y="'+(H-9)+'" text-anchor="middle">'+dd.getDate()+" "+MES[dd.getMonth()]+"</text>";lastX=px}}
+  (o.refs||[]).forEach(function(r){h+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+Y(r.y)+'" y2="'+Y(r.y)+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>'});
+  series.forEach(function(q){var sp=q.pts.slice().sort(function(a,b){return a.x-b.x});
+    if(q.line!==false&&sp.length>1)h+='<polyline fill="none" stroke="'+q.color+'" stroke-width="'+(q.w||2)+'" stroke-linejoin="round"'+(q.dash?' stroke-dasharray="6 4"':"")+' points="'+sp.map(function(a){return X(a.x.getTime())+","+Y(a.y)}).join(" ")+'"/>';
+    if(q.dots)sp.forEach(function(a){h+='<circle cx="'+X(a.x.getTime())+'" cy="'+Y(a.y)+'" r="4.5" fill="'+q.color+'" stroke="var(--surface)" stroke-width="2"/>';
+      if(a.tip)h+='<circle cx="'+X(a.x.getTime())+'" cy="'+Y(a.y)+'" r="13" fill="transparent" tabindex="0" data-tip="'+esc(a.tip)+'" aria-label="'+esc(a.tip.replace(/<[^>]+>/g," "))+'"/>'})});
+  if(o.hover){var hs=o.hover,cw=(W-M.l-M.r)/Math.max(1,hs.length-1);hs.forEach(function(a,i){h+='<rect x="'+(X(a.x.getTime())-cw/2)+'" y="'+M.t+'" width="'+cw+'" height="'+(H-M.t-M.b)+'" fill="transparent" tabindex="0" data-tip="'+esc(a.tip)+'" aria-label="'+esc(a.tip.replace(/<[^>]+>/g," "))+'"/>'})}
+  el.innerHTML=h+"</svg>"}
+function f2(n){return n.toFixed(2).replace(".",",")}
+function riegel(t,d1,d2){return t*Math.pow(d2/d1,1.06)}
+function parseTime(v){v=String(v||"").trim().replace(",",".");if(!v)return null;var p=v.split(":").map(Number);if(p.some(function(x){return !isFinite(x)||x<0}))return null;
+  if(p.length===1)return p[0]*60;if(p.length===2)return p[0]*60+p[1];if(p.length===3)return p[0]*3600+p[1]*60+p[2];return null}
+var A_STATE={d:10000,t:""};
+function renderAnalisis(){
+  var td=today(),ti=iso(td),start=iso(WSTART);
+  /* carga diaria, forma (42 d) y fatiga (7 d) */
+  var byDay={};DB.act.forEach(function(a){if(a.fe)byDay[a.fecha]=(byDay[a.fecha]||0)+a.fe});
+  var kA=1-Math.exp(-1/7),kC=1-Math.exp(-1/42),atl=0,ctl=0,days=[],d=new Date(WSTART);
+  while(d<=td){var k=iso(d),l=byDay[k]||0;atl+=(l-atl)*kA;ctl+=(l-ctl)*kC;days.push({x:new Date(d),k:k,l:l,atl:atl,ctl:ctl});d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
+  var last=days[days.length-1]||{atl:0,ctl:0};
+  function sumDays(n){return days.slice(-n).reduce(function(a,x){return a+x.l},0)}
+  var acute=sumDays(7),chronic=sumDays(28)/4,acwr=chronic>0?acute/chronic:null,tsb=last.ctl-last.atl;
+  var st=acwr==null?["–","neutral"]:acwr<0.8?["baja: estás por debajo de tu ritmo habitual","warn"]:acwr<=1.3?["en la zona buena","good"]:acwr<=1.5?["alta: no subas más esta semana","warn"]:["muy alta: riesgo, baja la carga","bad"];
+  var runs=DB.act.filter(function(a){return a.dep==="Carrera"});
+  var t10=2761,p5=riegel(t10,10,5);
+  $("#a-kpis").innerHTML=
+    '<div class="kpi"><b>'+(acwr==null?"–":f2(acwr))+'</b><span>carga aguda frente a crónica ('+esc(st[0])+')</span></div>'+
+    '<div class="kpi"><b>'+(tsb>=0?"+":"")+fm(tsb)+'</b><span>forma menos fatiga. Negativo = cargada, positivo = fresca</span></div>'+
+    '<div class="kpi"><b>'+dur(p5)+'</b><span>5K estimado desde tu 10K de 46:01 (objetivo 21:15)</span></div>'+
+    '<div class="kpi"><b>'+fm(last.ctl)+'</b><span>forma de las últimas 6 semanas (fatiga de la última: '+fm(last.atl)+")</span></div>";
+  /* cumplimiento */
+  var rows=[],tl=DB.rplan.slice().sort(function(a,b){return a.semana-b.semana});
+  function cnt(dep,a,b,min){return DB.act.filter(function(x){return x.dep===dep&&x.fecha>=a&&x.fecha<=b&&(!min||x.d>=min)}).length}
+  var started=tl.filter(function(w){return w.ini<=ti});
+  if(!started.length){
+    $("#a-comp").innerHTML='<p class="empty">El plan empieza el lunes 14 de diciembre. Cuando haya una semana en marcha verás aquí cuántas sesiones llevas y los kilómetros corridos frente al plan.</p>'}
+  else{
+    var tot=0,totp=0;
+    started.forEach(function(w){
+      var pc=[w.martes,w.viernes,w.domingo].filter(function(x){return x&&String(x).trim()}).length,ps=2,pb=2,pf=1,
+          rc=cnt("Carrera",w.ini,w.fin,3000),rs=cnt("Natacion",w.ini,w.fin),rb=cnt("Bici",w.ini,w.fin),rf=cnt("Fuerza",w.ini,w.fin),
+          km=DB.act.filter(function(x){return x.dep==="Carrera"&&x.fecha>=w.ini&&x.fecha<=w.fin}).reduce(function(a,x){return a+x.d},0)/1000,
+          done=Math.min(rc,pc)+Math.min(rs,ps)+Math.min(rb,pb)+Math.min(rf,pf),plan=pc+ps+pb+pf,pct=plan?Math.round(done/plan*100):0,open=w.fin>=ti;
+      if(!open){tot+=done;totp+=plan}
+      rows.push('<tr><td>'+w.semana+'</td><td>'+esc(fdate(w.ini))+" - "+esc(fdate(w.fin))+'</td><td class="n">'+rc+" / "+pc+'</td><td class="n">'+f1(km)+" / "+fm(w.km)+'</td><td class="n">'+rs+" / "+ps+'</td><td class="n">'+rb+" / "+pb+'</td><td class="n">'+rf+" / "+pf+'</td><td>'+
+        (open?'<span class="pill neutral">en curso, '+pct+" %</span>":'<span class="pill '+(pct>=85?"good":pct>=60?"warn":"bad")+'">'+pct+" %</span>")+"</td></tr>")});
+    $("#a-comp").innerHTML=(totp?'<p class="hint">Semanas cerradas: '+Math.round(tot/totp*100)+' % de las sesiones del plan.</p>':"")+'<div class="tablewrap"><table><thead><tr><th>Sem</th><th>Fechas</th><th class="n">Carrera</th><th class="n">Km carrera</th><th class="n">Natación</th><th class="n">Bici</th><th class="n">Fuerza</th><th>Cumplido</th></tr></thead><tbody>'+rows.join("")+"</tbody></table></div>"}
+  /* forma y fatiga */
+  var c1=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(),ca=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  var hv=days.map(function(x){return {x:x.x,tip:"<b>"+esc(fdate(x.k))+"</b><br>Forma "+fm(x.ctl)+" · Fatiga "+fm(x.atl)+"<br>Esfuerzo del día: "+fm(x.l)}});
+  numChart($("#a-load"),[{name:"Forma",color:c1,pts:days.map(function(x){return {x:x.x,y:x.ctl}})},{name:"Fatiga",color:ca,pts:days.map(function(x){return {x:x.x,y:x.atl}}),dash:true}],{label:"Forma y fatiga diarias a partir del esfuerzo de Strava",empty:"Aún no hay actividades con esfuerzo.",hover:hv,fmt:fm});
+  $("#a-load-lg").innerHTML='<span><i style="background:'+c1+'"></i>Forma (6 semanas)</span><span><i style="background:'+ca+'"></i>Fatiga (7 días)</span>';
+  $("#a-load-note").textContent="Carga aguda frente a crónica: esfuerzo de los últimos 7 días dividido entre la media semanal de los últimos 28. Entre 0,8 y 1,3 es lo habitual; por encima de 1,5 se asocia a más lesiones en estudios como Gabbett 2016. Es una guía: críticas posteriores (Impellizzeri 2020) dicen que no predice lesiones por sí sola, así que úsala junto con cómo te sientes.";
+  /* predicción */
+  var goal=1275,eq=[[3000,"3 km"],[5000,"5 km"],[10000,"10 km"]];
+  var rowsP=eq.map(function(e){var t=riegel(goal,5000,e[0]);return "<tr><td>"+e[1]+'</td><td class="n">'+dur(t)+'</td><td class="n">'+pace(t/(e[0]/1000))+"</td></tr>"}).join("");
+  $("#a-pred").innerHTML=
+    '<div class="tablewrap"><table><thead><tr><th>Marca de partida</th><th class="n">5K estimado</th><th class="n">Falta para 21:15</th></tr></thead><tbody>'+
+    '<tr><td>10K en 46:01 (7 jun 2026)</td><td class="n">'+dur(p5)+'</td><td class="n">'+fm(p5-goal)+' s</td></tr>'+
+    '<tr><td>5K en '+dur(PB5K)+' (21 mar 2026)</td><td class="n">'+dur(PB5K)+'</td><td class="n">'+fm(PB5K-goal)+' s</td></tr></tbody></table></div>'+
+    '<p class="hint" style="margin-top:12px">Prueba con una marca reciente a tope:</p>'+
+    '<div class="rowform" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px"><label for="a-d">Distancia</label><select id="a-d"><option value="3000">3 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="15000">15 km</option></select>'+
+    '<label for="a-t">Tiempo (mm:ss)</label><input id="a-t" inputmode="numeric" placeholder="13:00" size="7" autocomplete="off"></div><div id="a-res" aria-live="polite"></div>'+
+    '<p class="hint" style="margin-top:12px">Marcas equivalentes a un 5K de 21:15, para saber si vas por buen camino en los controles del plan:</p>'+
+    '<div class="tablewrap"><table><thead><tr><th>Distancia</th><th class="n">Tiempo</th><th class="n">Ritmo por km</th></tr></thead><tbody>'+rowsP+"</tbody></table></div>";
+  var sel=$("#a-d"),inp=$("#a-t");sel.value=String(A_STATE.d);inp.value=A_STATE.t;
+  function calc(){A_STATE.d=+sel.value;A_STATE.t=inp.value;var t=parseTime(inp.value),r=$("#a-res");
+    if(t==null||t<=0){r.innerHTML='<span class="hint">Escribe el tiempo y verás el 5K estimado.</span>';return}
+    var e=riegel(t,A_STATE.d,5000),df=e-goal;
+    r.innerHTML='<b>5K estimado: '+dur(e)+"</b> ("+pace(e/5)+" por km). "+(df<=0?"Estás por debajo de 21:15 por "+fm(-df)+" s.":"Te faltan "+fm(df)+" s para 21:15, un "+f1(df/e*100)+" %.")}
+  sel.onchange=calc;inp.oninput=calc;calc();
+  renderAnalisis2();
+  /* eficiencia */
+  var ef=runs.filter(function(a){return a.d>=8000&&a.pace&&a.fc}).map(function(a){return {x:pd(a.fecha),y:Math.round(60000/a.pace/a.fc*100),a:a}});
+  numChart($("#a-eff"),[{name:"Eficiencia",color:getComputedStyle(document.documentElement).getPropertyValue("--c3").trim(),dots:true,pts:ef.map(function(e){return {x:e.x,y:e.y,tip:"<b>"+esc(fdate(e.a.fecha))+"</b><br>"+pace(e.a.pace)+" por km · "+e.a.fc+" lpm<br>"+f2(e.y/100)+" m/min por lpm"}})}],{label:"Eficiencia aeróbica de cada rodaje",empty:"Aún no hay rodajes con pulso medio.",fmt:function(v){return f2(v/100)},zero:false});
+  var half=ef.length>=6?Math.floor(ef.length/2):0;
+  $("#a-eff-note").textContent=ef.length?(half?"Media de los "+half+" primeros rodajes: "+f2(mean(ef.slice(0,half).map(function(e){return e.y}))/100)+". Media de los "+(ef.length-half)+" últimos: "+f2(mean(ef.slice(half).map(function(e){return e.y}))/100)+".":"Hacen falta al menos 6 rodajes con pulso para ver la tendencia."):"";
+}
+function renderAnalisis2(){
+  var tl=weekAgg(),ci=curIdx(tl),td=today(),cs=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
+  /* ---- bici ---- */
+  var des={};DB.act.forEach(function(a){if(a.dep!=="Bici")return;var i=idxOf(tl,a.fecha);if(i>=0)des[i]=(des[i]||0)+(a.des||0)});
+  var rides=DB.act.filter(function(a){return a.dep==="Bici"});
+  function bh(i){return g(tl[i],"Bici").s/3600}
+  function sumH(a,b){var t=0;for(var i=a;i<=b;i++)if(i>=0&&i<tl.length)t+=bh(i);return t}
+  var h4=sumH(ci-3,ci),hp=sumH(ci-7,ci-4),d4=0;for(var i=ci-3;i<=ci;i++)if(i>=0)d4+=des[i]||0;
+  var wr=rides.filter(function(a){return (td-pd(a.fecha))/864e5<=28&&a.w&&a.t>0}),wt=wr.reduce(function(x,a){return x+a.t},0),wk4=wt?wr.reduce(function(x,a){return x+a.w*a.t},0)/wt:0;
+  var long28=rides.filter(function(a){return (td-pd(a.fecha))/864e5<=28&&a.t>=10800}).length,maxr=rides.reduce(function(m,a){return a.d>m.d?a:m},{d:0,fecha:iso(td)});
+  $("#ab-kpis").innerHTML=
+    '<div class="kpi"><b>'+f1(h4/4)+' h</b><span>de bici por semana, últimas 4 (las 4 anteriores: '+f1(hp/4)+' h)</span></div>'+
+    '<div class="kpi"><b>'+fm(d4/4)+' m</b><span>de desnivel por semana, últimas 4</span></div>'+
+    '<div class="kpi"><b>'+long28+'</b><span>salidas de 3 h o más en los últimos 28 días</span></div>'+
+    '<div class="kpi"><b>'+fm(maxr.d/1000)+' km</b><span>salida más larga ('+esc(fdate(maxr.fecha))+")</span></div>"+
+    '<div class="kpi"><b>'+(wk4?fm(wk4)+' W':"–")+'</b><span>vatios medios con potenciómetro, últimos 28 días'+(wk4?" ("+Math.round(wk4/2)+" % de tu FTP de 200 W)":"")+"</span></div>";
+  var pts=[],pv=[];tl.forEach(function(w,i){if(w.fin>iso(td)&&i!==ci&&w.ini>iso(td))return;var h=bh(i);pts.push({x:pd(w.ini),y:Math.round(h*10)/10,tip:"<b>Semana del "+esc(fdate(w.ini))+"</b><br>"+f1(h)+" h · "+fm(g(w,"Bici").m/1000)+" km<br>"+fm(des[i]||0)+" m de desnivel · "+g(w,"Bici").n+" salidas"})});
+  numChart($("#ab-h"),[{name:"Horas",color:cs("--c2"),dots:true,pts:pts}],{label:"Horas de bici por semana",empty:"Aún no hay salidas en bici.",fmt:function(v){return f1(v)}});
+  $("#ab-h-lg").innerHTML='<span><i style="background:'+cs("--c2")+'"></i>Horas de bici por semana</span>';
+  function wavg(w,f){var r=rides.filter(function(a){return a.fecha>=w.ini&&a.fecha<=w.fin&&a[f]&&a.t>0}),t=r.reduce(function(x,a){return x+a.t},0);return t?fm(r.reduce(function(x,a){return x+a[f]*a.t},0)/t):"–"}
+  var rows=[];for(var j=Math.max(0,ci-7);j<=ci;j++){var w=tl[j],b=g(w,"Bici"),hh=b.s/3600;
+    rows.push("<tr><td>"+esc(fdate(w.ini))+'</td><td class="n">'+b.n+'</td><td class="n">'+fm(b.m/1000)+'</td><td class="n">'+f1(hh)+'</td><td class="n">'+fm(des[j]||0)+'</td><td class="n">'+(hh?f1(b.m/1000/hh):"–")+'</td><td class="n">'+wavg(w,"w")+'</td><td class="n">'+wavg(w,"fc")+"</td></tr>")}
+  $("#ab-t").innerHTML='<div class="tablewrap"><table><thead><tr><th>Semana del</th><th class="n">Salidas</th><th class="n">Km</th><th class="n">Horas</th><th class="n">Desnivel (m)</th><th class="n">Km/h medios</th><th class="n">Vatios</th><th class="n">Pulso</th></tr></thead><tbody>'+rows.reverse().join("")+"</tbody></table></div>";
+  var ratio=hp>0?h4/hp:null;
+  $("#ab-note").textContent="Con tu plan, la bici es de mantenimiento: martes suave en Z2 tras correr, jueves de montaña y larga opcional el sábado. "+(ratio==null?"":ratio>1.3?"Las últimas 4 semanas llevan un "+Math.round((ratio-1)*100)+" % más de horas que las 4 anteriores: no lo subas más mientras empieza el bloque de carrera.":ratio<0.8?"Las últimas 4 semanas llevan un "+Math.round((1-ratio)*100)+" % menos de horas que las 4 anteriores, algo normal al priorizar la carrera.":"El volumen de las últimas 4 semanas es parecido al de las 4 anteriores.");
+  /* ---- natación ---- */
+  var ses=DB.ses.filter(function(x){return x.m>0}),sw=ses.filter(function(x){return x.rm});
+  var last4=ses.filter(function(x){return (td-pd(x.fecha))/864e5<=28}),prev4=ses.filter(function(x){var d=(td-pd(x.fecha))/864e5;return d>28&&d<=56});
+  function wp(a){var m=a.reduce(function(t,x){return t+x.m},0),t=a.reduce(function(t,x){return t+(x.dur||0)},0);return m?t/(m/100):null}
+  var p4=wp(last4),pp=wp(prev4),css=DB.css.length?DB.css[DB.css.length-1]:null;
+  var raceCss=css?css.css*19:null;
+  $("#an-kpis").innerHTML=
+    '<div class="kpi"><b>'+(p4?pace(p4):"–")+'</b><span>ritmo medio por 100 m, últimos 28 días'+(pp?" (los 28 anteriores: "+pace(pp)+")":"")+"</span></div>"+
+    '<div class="kpi"><b>'+(css?pace(css.css):"–")+'</b><span>CSS del último test ('+(css?esc(fdate(css.fecha)):"sin test")+'), objetivo en carrera 1:40</span></div>'+
+    '<div class="kpi"><b>'+(raceCss?dur(raceCss):"–")+'</b><span>1.900 m a tu ritmo CSS. A 1:40 serían 31:40</span></div>'+
+    '<div class="kpi"><b>'+fm(last4.reduce(function(t,x){return t+x.m},0)/4)+' m</b><span>de natación por semana, últimos 28 días</span></div>';
+  lineChart($("#an-pace"),[{name:"Sesiones",color:cs("--c1"),pts:sw.map(function(x){return {x:pd(x.fecha),y:x.rm,tip:"<b>"+esc(fdate(x.fecha))+"</b><br>"+pace(x.rm)+" por 100 m · "+fm(x.m)+" m"+(x.sw?"<br>SWOLF "+fm(x.sw):"")}})}],[{y:100,name:"Objetivo 1:40"}].concat(css?[{y:css.css,name:"CSS "+pace(css.css)}]:[]),{label:"Ritmo medio por 100 m de cada sesión",names:false,empty:"Aún no hay sesiones de natación."});
+  $("#an-pace-lg").innerHTML='<span><i style="background:'+cs("--c1")+'"></i>Ritmo medio de la sesión (incluye calentamiento y suave)</span>';
+  var wm=[];tl.forEach(function(w,i){if(w.ini>iso(td))return;var m=g(w,"Natacion").m;wm.push({x:pd(w.ini),y:m,tip:"<b>Semana del "+esc(fdate(w.ini))+"</b><br>"+fm(m)+" m en "+g(w,"Natacion").n+" sesiones"})});
+  numChart($("#an-m"),[{name:"Metros",color:cs("--c1"),dots:true,pts:wm}],{label:"Metros de natación por semana",empty:"",fmt:fm});
+  $("#an-css").innerHTML=DB.css.length?'<div class="tablewrap"><table><thead><tr><th>Test</th><th class="n">400 m</th><th class="n">200 m</th><th class="n">CSS por 100 m</th></tr></thead><tbody>'+DB.css.slice().reverse().map(function(c){return "<tr><td>"+esc(fdate(c.fecha))+'</td><td class="n">'+dur(c.t4)+'</td><td class="n">'+dur(c.t2)+'</td><td class="n">'+pace(c.css)+"</td></tr>"}).join("")+"</tbody></table></div>":"";
+  var gap=css?css.css-100:null;
+  $("#an-note").textContent=css?"Te faltan "+f1(gap)+" s por 100 m de CSS para el ritmo de 1:40 de carrera"+(gap>0?". Con el bloque de series a ritmo CSS de tu plan (2 sesiones a la semana) es una mejora realista antes de mayo.":"; ya lo tienes.")+" El ritmo medio de la sesión es más lento que el CSS porque incluye calentamiento y tramos suaves; compáralo contigo misma, no con el test.":"Haz un test de CSS (400 m y 200 m a tope) para ver aquí tu referencia.";
+}
+function renderVisible(v){if(v==="semana")renderSemana();if(v==="resumen")renderResumen();if(v==="carrera")renderCarrera();if(v==="bici")renderBici();if(v==="analisis")renderAnalisis()}
+function go(v){if(VIEWS.indexOf(v)<0)v="semana";
+  VIEWS.forEach(function(x){$("#v-"+x).classList.toggle("on",x===v);$("#tab-"+x).setAttribute("aria-selected",x===v?"true":"false")});
+  if(location.hash!=="#"+v){try{history.replaceState(null,"","#"+v)}catch(e){location.hash=v}}
+  renderVisible(v);window.scrollTo(0,0)}
+function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},3600)}
+function renderAll(){renderSemana();renderResumen();renderCarrera();renderBici();renderPlan()}
+
+$$("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-v"))})});
+window.addEventListener("hashchange",function(){go(location.hash.replace("#",""))});
+$("#reload").addEventListener("click",function(){if(sess)load()});
+$("#logout").addEventListener("click",function(){saveSess(null);loaded=false;DB={semanas:[],plan:[],ses:[],ser:[],css:[],act:[],rplan:[]};renderAll();showLogin()});
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){VIEWS.forEach(function(v){if($("#v-"+v).classList.contains("on"))renderVisible(v)})},150)});
+
+/* ---------- arranque ---------- */
+go(location.hash.replace("#",""));renderAll();
+function showLogin(){
+  $("#logout").hidden=true;$("#sync-t").textContent="Sin sesión";
+  $("#gate").classList.add("login");showGate('<form id="lf" style="display:grid;gap:10px;max-width:340px"><b>Entra para ver tu diario</b><label for="lf-e">Correo</label><input id="lf-e" type="email" autocomplete="username" required style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><label for="lf-p">Contraseña</label><input id="lf-p" type="password" autocomplete="current-password" minlength="6" required style="padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" id="lf-go">Entrar</button><button class="btn ghost" type="button" id="lf-new">Crear cuenta</button></div><span id="lf-m" role="alert"></span></form>');
+  function msg(t){$("#lf-m").textContent=t}
+  function creds(){return {email:$("#lf-e").value.trim(),password:$("#lf-p").value}}
+  function human(e){var c=e&&e.code;if(c==="invalid_credentials")return "Correo o contraseña incorrectos.";if(c==="email_not_confirmed")return "Falta confirmar el correo.";if(c==="user_already_exists")return "Esa cuenta ya existe: pulsa Entrar.";if(c==="weak_password")return "La contraseña es demasiado débil: usa al menos 8 caracteres.";return (e&&e.message)||"No se pudo entrar."}
+  $("#lf").addEventListener("submit",function(ev){ev.preventDefault();msg("Entrando…");
+    authCall("token?grant_type=password",creds()).then(function(j){saveSess(toSess(j));start()}).catch(function(e){msg(human(e))})});
+  $("#lf-new").addEventListener("click",function(){var c=creds();if(!c.email||c.password.length<6){msg("Escribe correo y una contraseña de 8 caracteres o más.");return}msg("Creando cuenta…");
+    authCall("signup",c).then(function(j){msg(j.access_token?"Cuenta creada.":"Cuenta creada. Avísame para activarla y vuelve aquí a pulsar Entrar.");if(j.access_token){saveSess(toSess(j));start()}}).catch(function(e){msg(human(e))})})}
+function start(){hideGate();$("#logout").hidden=false;load()}
+sess=readSess();
+if(sess)start();else showLogin();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+})();
+
+
+
+/* ---------- alimentación: calculadora ---------- */
+(function(){var inp=document.getElementById("al-kg");if(!inp)return;
+function g(){try{return localStorage.getItem("al-kg")}catch(e){return null}}
+function s(v){try{localStorage.setItem("al-kg",v)}catch(e){}}
+function calc(){var kg=parseFloat(String(inp.value).replace(",","."));var ok=kg>25&&kg<150;
+ Array.prototype.forEach.call(document.querySelectorAll("#v-alim [data-c]"),function(td){var r=td.getAttribute("data-c").split(",");td.textContent=ok?Math.round(kg*r[0]/10)*10+"-"+Math.round(kg*r[1]/10)*10:"-"});
+ if(ok)s(inp.value)}
+var v=g();if(v)inp.value=v;inp.addEventListener("input",calc);calc()})();
+/* ---------- plan día a día (shadow DOM) ---------- */
+var PD_CSS="\n:host{\n  \n  \n  \n  --c-n:#94a3b0;--c-r:#cf7a14;--c-k:#2a8a52;--c-u:#0b6e99;--c-p:#7a4fb5;\n  --c-q:#7a4fb5;--c-t:#b0407a;--c-e:#5b8c78;--c-s:#cf7a14;--c-m:#b0407a;--c-b:#cf7a14;\n  --tag-desc:#fff4dc;--tag-test:#e3f7e9;--tag-sim:#e8ecff;--tag-fine:#fde8ee;--tag-camp:#fdeedd;\n}\n@media (prefers-color-scheme:dark){\n  :host{\n    \n    \n    \n    --c-n:#6b7f8f;--c-r:#e0a030;--c-k:#4ccd85;--c-u:#4cb8ea;--c-p:#b08df0;\n    --c-q:#b08df0;--c-t:#e07aae;--c-e:#7fb59c;--c-s:#e0a030;--c-m:#e07aae;--c-b:#e0a030;\n    --tag-desc:#3a3118;--tag-test:#16351f;--tag-sim:#1f2750;--tag-fine:#40202b;--tag-camp:#3a2a14;\n  }\n}\n:host-context([data-theme=\"dark\"]){\n  \n  \n  \n  --c-n:#6b7f8f;--c-r:#e0a030;--c-k:#4ccd85;--c-u:#4cb8ea;--c-p:#b08df0;\n  --c-q:#b08df0;--c-t:#e07aae;--c-e:#7fb59c;--c-s:#e0a030;--c-m:#e07aae;--c-b:#e0a030;\n  --tag-desc:#3a3118;--tag-test:#16351f;--tag-sim:#1f2750;--tag-fine:#40202b;--tag-camp:#3a2a14;\n}\n.pd{--card:var(--surface);--brand:var(--accent);--brand-ink:var(--accent-ink);--swim:var(--c1);--run:var(--c3);--bike:var(--c2)}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\n.pd{display:block}\nheader{padding:32px 0 10px}\nheader h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.15}\nheader p{margin:0;color:var(--muted)}\n.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0 6px}\n.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}\n.stat b{display:block;font-size:1.4rem;line-height:1.2}\n.stat.sw b{color:var(--swim)}.stat.ru b{color:var(--run)}\n.stat span{font-size:.82rem;color:var(--muted)}\n.note{background:var(--soft);border-left:4px solid var(--brand);border-radius:8px;padding:12px 16px;margin:12px 0}\nnav.weeks{position:sticky;top:47px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);margin:0;padding:8px 0;overflow-x:auto;white-space:nowrap;display:flex;align-items:center;gap:6px}\nnav.weeks a{display:inline-block;min-width:34px;text-align:center;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:.85rem;flex:none}\nnav.weeks a.cur{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}\nnav.weeks a.sp{border-style:dashed}\nnav.weeks .sep{width:1px;align-self:stretch;background:var(--line);margin:0 6px;flex:none}\n.fbtn{padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer;flex:none}\n.fbtn[aria-pressed=\"true\"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}\n.fbtn:focus-visible,nav a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}\nh2{font-size:1.35rem;margin:34px 0 10px;scroll-margin-top:60px}\n.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px;font-size:.84rem;color:var(--muted)}\n.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}\n.week{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;scroll-margin-top:60px}\n.week.cur{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}\n.wh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}\n.wh h3{margin:0;font-size:1.15rem}\n.wh .dates{color:var(--muted)}\n.wh .fase{font-size:.8rem;color:var(--muted);margin-left:auto}\n.wtot{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin-bottom:12px}\n.wtot b.sw{color:var(--swim)}.wtot b.ru{color:var(--run)}.wtot b.bk{color:var(--bike)}\n.wnote{font-size:.9rem;color:var(--muted);margin:0 0 12px}\n.tag{font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px}\n.tag.desc{background:var(--tag-desc)}.tag.test{background:var(--tag-test)}.tag.sim{background:var(--tag-sim)}.tag.fine{background:var(--tag-fine)}.tag.camp{background:var(--tag-camp)}\n.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}\n.day{display:flex;flex-direction:column;gap:8px;min-width:0}\n.day.today .dn{background:var(--brand);color:var(--brand-ink)}\n.dn{font-weight:700;padding:4px 10px;border-radius:8px;background:var(--soft);align-self:flex-start;font-size:.92rem}\n.day[hidden],.sess[hidden]{display:none}\n.sess{border:1px solid var(--line);border-radius:12px;overflow:hidden;border-top:4px solid var(--k)}\n.sess.swim{--k:var(--swim)}.sess.run{--k:var(--run)}.sess.bike{--k:var(--bike)}.sess.free{--k:var(--c-n)}.sess.race{--k:var(--c-t)}\n.sh{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--soft);font-weight:600;flex-wrap:wrap}\n.sh .tot{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--k)}\n.sh label{font-weight:400;font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}\n.done{width:17px;height:17px;accent-color:var(--brand)}\n.blk{display:grid;grid-template-columns:1fr auto;gap:1px 12px;padding:8px 12px;border-left:5px solid var(--c);border-top:1px solid var(--line)}\n.blk .t{font-weight:600;min-width:0}\n.blk .s{font-size:.84rem;color:var(--muted)}\n.blk .m{grid-row:1 / span 2;grid-column:2;align-self:center;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}\n.blk.w,.blk.c{--c:var(--c-n)}.blk.t{--c:var(--c-n)}\n.blk.w .t,.blk.t .t,.blk.c .t{font-weight:500}\n.blk.r{--c:var(--c-r)}.blk.k{--c:var(--c-k)}.blk.u{--c:var(--c-u)}.blk.p{--c:var(--c-p)}\n.blk.q{--c:var(--c-q)}.blk.e{--c:var(--c-e)}.blk.s{--c:var(--c-s)}.blk.m{--c:var(--c-m)}.blk.b{--c:var(--c-b)}\n.blk.tt{--c:var(--c-t)}\n.free p,.racebox{margin:0;padding:10px 12px;font-size:.92rem}\n.race{background:var(--tag-sim);border-radius:12px;padding:14px 16px;margin-top:14px}\n.race h4{margin:0 0 6px}\nul{padding-left:20px;margin:8px 0}li{margin:5px 0}\n.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}\n.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}\nlabel.l{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}\ninput[type=text]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}\nbutton.go{padding:10px 16px;border:0;border-radius:8px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:600;cursor:pointer}\ntable{border-collapse:collapse;width:100%;font-size:.93rem}\nth,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}\nth{background:var(--soft);white-space:nowrap}\n.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:10px}\n.tablewrap>table{min-width:420px}\nfooter{margin-top:36px;color:var(--muted);font-size:.85rem}\na{color:var(--brand)}\n\n";
+var PD_HTML="\n<div class=\"stats\">\n    <div class=\"stat sw\"><b>1:40</b><span>/100 m en el Half de Sevilla (1.900 m, 2 may)</span></div>\n    <div class=\"stat ru\"><b>4:15</b><span>/km en el 5K (21:15), dom 21 mar</span></div>\n    <div class=\"stat sw\"><b>1:41,5</b><span>CSS actual (test 16 nov)</span></div>\n    <div class=\"stat ru\"><b>21:56</b><span>mejor 5K (21 mar 2026)</span></div>\n  </div><div class=\"note\" id=\"banner\"></div>\n\n<nav class=\"weeks\" id=\"weeknav\" aria-label=\"Semanas y filtro\">\n  <button class=\"fbtn\" data-f=\"all\" aria-pressed=\"true\">Todo</button>\n  <button class=\"fbtn\" data-f=\"swim\" aria-pressed=\"false\">Nataci\u00f3n</button>\n  <button class=\"fbtn\" data-f=\"run\" aria-pressed=\"false\">Carrera</button>\n  <button class=\"fbtn\" data-f=\"bike\" aria-pressed=\"false\">Bici y fuerza</button>\n  <span class=\"sep\"></span>\n</nav>\n\n<h2>C\u00f3mo leer el plan</h2>\n<p>Cada semana va de lunes a domingo. La nataci\u00f3n y la carrera llevan la sesi\u00f3n completa: calentamiento, t\u00e9cnica, serie principal y vuelta a la calma. Estructura fija: lunes nataci\u00f3n y fuerza, martes carrera y bici, mi\u00e9rcoles nataci\u00f3n, jueves bici de monta\u00f1a, viernes carrera, s\u00e1bado opcional (nataci\u00f3n C o bici larga) y domingo tirada larga.</p>\n<div class=\"legend\">\n  <span><i style=\"background:var(--swim)\"></i>Nataci\u00f3n</span>\n  <span><i style=\"background:var(--run)\"></i>Carrera</span>\n  <span><i style=\"background:var(--bike)\"></i>Bici y fuerza</span>\n  <span><i style=\"background:var(--c-n)\"></i>Calentamiento, t\u00e9cnica, vuelta a la calma</span>\n  <span><i style=\"background:var(--c-q)\"></i>Series de carrera</span>\n  <span><i style=\"background:var(--c-t)\"></i>Tempo</span>\n  <span><i style=\"background:var(--c-e)\"></i>Rodaje suave</span>\n</div>\n\n<h2>Las semanas</h2>\n<div id=\"weeks\"></div>\n\n<h2 id=\"calc\" class=\"calcsec\">Calculadora de CSS</h2>\n<div class=\"card calcsec\">\n  <p style=\"margin-top:0\">Tiempos del test (400 m a tope, 5' de descanso, 200 m a tope). CSS = (T400 \u2212 T200) / 2. Valores de tu test del 16 nov.</p>\n  <div class=\"calc\">\n    <div><label class=\"l\" for=\"t400\">Tiempo 400 m (m:ss)</label><input id=\"t400\" type=\"text\" value=\"6:32\" inputmode=\"numeric\"></div>\n    <div><label class=\"l\" for=\"t200\">Tiempo 200 m (m:ss)</label><input id=\"t200\" type=\"text\" value=\"3:09\" inputmode=\"numeric\"></div>\n    <div><button type=\"button\" class=\"go\" id=\"go\">Calcular</button></div>\n  </div>\n  <div id=\"calcout\"></div>\n</div>\n\n<h2>Reglas</h2>\n<ul>\n  <li><b>Nataci\u00f3n, regularidad:</b> en una serie, la \u00faltima repetici\u00f3n no debe ser m\u00e1s de 2\" por 100 m\u00e1s lenta que la primera.</li>\n  <li><b>Nataci\u00f3n, test de la semana 12:</b> CSS de 1:38-1:39, mant\u00e9n 1:40. CSS de 1:40-1:41, objetivo realista 1:42. Sin mejora, 1:43-1:44.</li>\n  <li><b>Carrera, ritmos:</b> suave 5:15-5:50 (FC en Z2, 122-151). Series de 5K a 4:15-4:25. Tempo 4:30-4:40.</li>\n  <li><b>Carrera, control de la semana 9:</b> 3 km a tope. Por debajo de 13:00 vas en objetivo. Por encima de 13:30, el objetivo pasa a 4:20/km (21:40).</li>\n  <li><b>Alarmas:</b> dolor que cambia tu forma de correr o nadar, FC en reposo +7 ppm sobre lo normal, o dos sesiones seguidas fuera de ritmo: baja a rodaje suave o descansa.</li>\n  <li><b>Si vas fatigada:</b> recorta el volumen suave (pull, rodaje), nunca la sesi\u00f3n de calidad. Descansos: resp\u00e9talos.</li>\n  <li><b>Neopreno en Sevilla:</b> optativo. Haz un simulacro con \u00e9l y otro sin \u00e9l. Palas, aletas y pull est\u00e1n prohibidos en la prueba.</li>\n  <li><b>Lunes:</b> nada primero y haz la fuerza despu\u00e9s (mejor con unas horas de por medio). Piernas a RPE 7 sin llegar al fallo, para llegar fresca a las series del martes.</li>\n  <li><b>Bici:</b> el martes va despu\u00e9s de correr, en Z2. El jueves es de monta\u00f1a: en las subidas, esfuerzo sostenido, no a tope, para llegar al viernes con piernas. Referencias: FTP 200 W, Z2 111-150 W, sweet spot 176-188 W.</li>\n</ul><footer>Fecha del 5K supuesta: domingo 21 de marzo de 2027; si es otra, mueve el afinado. Datos de la prueba: <a href=\"https://halftriatlondesevilla.com/\">web oficial del XIV Half Triatl\u00f3n de Sevilla</a>.</footer>\n";
+function initPlanDias(ROOT){
+
+function store(k,v){try{if(v===undefined){return localStorage.getItem(k)}localStorage.setItem(k,v)}catch(e){return null}}
+const R=(t,m,rest=`20"`)=>['r',t,m,`46-47" por 50`,rest];
+const K=(t,m,rest=`15"`)=>['k',t,m,`CSS (1:40-1:42)`,rest];
+const K2=(t,m,rest=`20"`)=>['k',t,m,`CSS+2" (1:42-1:44)`,rest];
+const U=(t,m,pace,rest)=>['u',t,m,pace,rest];
+const PA=(t,m,rest=`15"`)=>['p',t,m,`1:42-1:46 (pull + palas)`,rest];
+const PB=(t,m,rest=`20"`)=>['p',t,m,`1:48-1:54 (pull aeróbico)`,rest];
+const FW=['w',`Calentamiento: 200 crol suave + 4×50 (25 patada con aletas / 25 nado)`,400,`1:55-2:02`,`10"`];
+const FT=['t',`Técnica: 6×50 (25 ejercicio / 25 nado)`,300,`libre, atención al agarre`,`15"`];
+const FC=['c',`Vuelta a la calma`,200,`suave, alternando estilos`,`n/a`];
+const std=main=>[FW,FT,...main,FC];
+const SA='Sesión A · resistencia', SB='Sesión B · CSS y velocidad';
+const TEST_W=['w',`Calentamiento completo: 300 crol suave + 100 patada + 4×50 progresivos + 4×25 rápidos`,600,`1:55-2:02, termina progresivo`,`10-15"`];
+const TEST_400=['k',`TEST: 400 m a tope`,400,`ritmo constante, sin material`,`5' parada después`];
+const TEST_200=['k',`TEST: 200 m a tope`,200,`a tope de verdad, sin material`,`n/a`];
+const TEST_R=['w',`Recuperación`,200,`suave 1:55-2:05`,`n/a`];
+const FC300=['c',`Vuelta a la calma`,300,`suave`,`n/a`];
+
+const WEEKS=[
+ {n:1,A:std([U(`4×300`,1200,`1:45`,`20"`),PA(`4×100 pull + palas`,400)]),B:std([R(`8×50 rápidos`,400),K(`6×100 a CSS`,600),PB(`3×200 pull aeróbico`,600)])},
+ {n:2,A:std([U(`3×400`,1200,`1:45`,`30"`),PA(`4×100 pull + palas`,400)]),B:std([R(`10×50 rápidos`,500),K2(`4×150 a CSS+2"`,600),PB(`3×200 pull aeróbico`,600)])},
+ {n:3,A:std([U(`2×(3×200)`,1200,`1:44`,`20" entre 200, 1' entre series`),PA(`4×150 pull + palas`,600,`20"`)]),B:std([R(`6×50 rápidos`,300),K(`8×100 a CSS`,800,`10-15"`),PB(`3×200 pull aeróbico`,600)])},
+ {n:4,tag:['test','Descarga + test CSS'],A:std([U(`3×300`,900,`1:45`,`20"`),PA(`4×100 pull + palas`,400)]),B:[TEST_W,TEST_400,TEST_200,TEST_R,PB(`5×100 pull aeróbico`,500,`15"`),FC300]},
+ {n:5,A:std([U(`3×500`,1500,`1:45`,`30"`),PA(`4×100 pull + palas`,400)]),B:std([R(`8×50 rápidos`,400),K2(`5×200 a CSS+2"`,1000),PB(`4×100 pull aeróbico`,400)])},
+ {n:6,A:std([U(`1.000 continuo`,1000,`1:44`,`1' al acabar`),U(`3×300`,900,`1:44`,`20"`)]),B:std([R(`10×50 rápidos`,500),K(`10×100 a CSS`,1000,`10"`),PB(`3×200 pull aeróbico`,600)])},
+ {n:7,A:std([U(`2×800`,1600,`1:44`,`45"`),PA(`4×100 pull + palas`,400)]),B:std([R(`6×50 rápidos`,300),K2(`6×150 a CSS+2"`,900),PB(`4×200 pull aeróbico`,800)])},
+ {n:8,tag:['desc','Descarga'],A:std([U(`3×400`,1200,`1:44`,`30"`),PA(`2×100 pull + palas`,200)]),B:std([R(`6×50 rápidos`,300),K(`6×100 a CSS`,600),PB(`3×200 pull aeróbico`,600)])},
+ {n:9,A:std([U(`1.500 continuo`,1500,`1:44`,`n/a`),PA(`4×150 pull + palas`,600,`20"`)]),B:std([R(`8×50 rápidos`,400),K2(`5×200 a CSS+2"`,1000),PB(`4×200 pull aeróbico`,800)])},
+ {n:10,A:std([U(`3×600`,1800,`1:43`,`30"`),PA(`4×100 pull + palas`,400)]),B:std([R(`6×50 rápidos`,300),K(`10×100 a CSS`,1000,`10"`),PB(`4×200 pull aeróbico`,800)])},
+ {n:11,A:std([U(`2×1.000`,2000,`1:43`,`1' entre series`),PA(`4×100 pull + palas`,400)]),B:std([R(`8×50 rápidos`,400),K2(`6×150 a CSS+2"`,900),PB(`3×200 pull aeróbico`,600)])},
+ {n:12,tag:['test','Descarga + test CSS'],A:std([U(`2×600`,1200,`1:42`,`45"`),PA(`2×100 pull + palas`,200)]),B:[TEST_W,TEST_400,TEST_200,TEST_R,PB(`6×100 pull aeróbico`,600,`15"`),FC300]},
+ {n:13,tag:['sim','Simulacro 1.900 m'],A:std([U(`SIMULACRO: 1.900 m continuos`,1900,`1:43`,`n/a`),PA(`4×100 pull + palas`,400)]),B:std([R(`8×50 rápidos`,400),K(`12×100 a CSS`,1200,`10-15"`),PB(`4×150 pull aeróbico`,600)])},
+ {n:14,A:std([U(`3×700`,2100,`1:42`,`30"`),PA(`4×100 pull + palas`,400)]),B:std([R(`10×50 rápidos`,500),K2(`5×200 a CSS+2"`,1000),PB(`4×150 pull aeróbico`,600)])},
+ {n:15,A:std([U(`2.000 continuo`,2000,`1:42`,`n/a`),PA(`4×100 pull + palas`,400)]),B:std([R(`8×50 rápidos`,400),K(`10×100 a CSS`,1000,`10-15"`),PB(`4×200 pull aeróbico`,800)])},
+ {n:16,tag:['desc','Descarga'],A:std([U(`3×500`,1500,`1:41`,`30"`)]),B:std([R(`6×50 rápidos`,300),K(`6×100 a CSS`,600),PB(`3×200 pull aeróbico`,600)])},
+ {n:17,tag:['sim','Último simulacro'],A:std([U(`ÚLTIMO SIMULACRO: 1.900 m continuos`,1900,`1:41`,`n/a`),PA(`4×100 pull + palas`,400)]),B:std([R(`8×50 rápidos`,400),K(`8×100 a CSS`,800),PB(`4×150 pull aeróbico`,600)])},
+ {n:18,A:std([U(`3×600`,1800,`1:41`,`30"`),PA(`4×100 pull + palas`,400)]),B:std([R(`6×50 rápidos`,300),K2(`6×150 a CSS+2"`,900),PB(`3×200 pull aeróbico`,600)])},
+ {n:19,tag:['fine','Afinado'],A:std([U(`2×500`,1000,`1:40`,`30"`),K(`6×100 a CSS`,600)]),B:std([R(`8×50 rápidos`,400),K2(`4×200 a CSS+2"`,800),PB(`2×200 pull aeróbico`,400)])},
+ {n:20,tag:['sim','Semana de la prueba'],custom:[
+   {name:'Lunes 26 abr',blocks:[FW,FT,U(`4×200 a ritmo objetivo`,800,`1:40-1:41`,`20"`),R(`6×50 rápidos`,300,`25"`),FC]},
+   {name:'Jueves 29 abr',blocks:[['w',`Calentamiento: 200 crol suave + 100 patada + 4×25 progresivos`,400,`1:55-2:02`,`10"`],U(`4×100 a ritmo objetivo`,400,`1:40`,`15"`),R(`4×25 rápidos`,100,`20"`),['c',`Suave`,200,`libre`,`n/a`]]},
+   {name:'Sábado 1 may (opcional)',blocks:[['w',`500-600 m muy suaves + 4×50 progresivos. Si vas a usar neopreno, pruébalo`,600,`suave`,`n/a`]]}
+ ]}
+];
+
+/* ---------- carrera ---------- */
+const KM='km';
+const rWU=['w',`Calentamiento: 10' trote muy suave + movilidad dinámica (balanceos de pierna, círculos de cadera)`,2,`5:40-6:00`,`n/a`,KM];
+const rTEC=['t',`Técnica de carrera: 2 × (skipping, talones al glúteo, zancada alta) de 20 m + 4 progresiones de 20"`,`≈ 8 min`,`suelto, relajado`,`vuelta andando`];
+const rCD=['c',`Vuelta a la calma: 8' trote muy suave`,1.5,`5:40-6:00`,`n/a`,KM];
+const rST=['c',`Estiramientos suaves 5': gemelo, cuádriceps, isquios, cadera`,`5 min`,`sin rebotes`,`n/a`];
+const f1=x=>+x.toFixed(1);
+/* serie de calidad completa: calentamiento + técnica + principal + vuelta + estiramientos */
+const RQ=(tot,title,pace,rest,cls='q')=>[rWU,rTEC,[cls,title,f1(tot-3.5),pace,rest,KM],rCD,rST];
+/* rodaje suave, con o sin progresiones */
+const RE=(tot,title,str)=>{
+  const b=[['w',`Inicio: 5' andando rápido + 5' trote muy suave (FC < 122)`,1,`5:50-6:10`,`n/a`,KM],
+    ['e',title,f1(tot-1-(str?0.5:0)),`5:15-5:50 · FC Z2 (122-151) · hablando con comodidad`,`n/a`,KM]];
+  if(str)b.push(['s',str,0.5,`rápido y suelto, ~4:05/km`,`vuelta andando`,KM]);
+  b.push(['c',`Final: 5' andando + estiramientos 5'`,`10 min`,`suave`,`n/a`]);
+  return b};
+const rWEEKS={
+ 1:[RQ(6,`Serie principal: 6 × 1' a 4:25/km, rec 1'30" trotando suave`,`4:25/km · RPE 7`,`1'30"`),RE(7,`35' de rodaje suave`,`6 progresiones de 20"`),RE(8,`8 km de rodaje suave y continuo`)],
+ 2:[RQ(7,`Serie principal: 8 × 1' a 4:20/km, rec 1' trotando suave`,`4:20/km · RPE 7`,`1'`),RE(7,`40' de rodaje suave`,`6 progresiones de 20"`),RE(10,`10 km de rodaje suave y continuo`)],
+ 3:[RQ(8,`Serie principal: 6 × 2' a 4:20/km, rec 1'30" trotando suave`,`4:20/km · RPE 7`,`1'30"`),RE(7,`40' de rodaje suave`),RE(11,`11 km de rodaje suave y continuo`)],
+ 4:[RQ(6,`Serie principal: 5 × 1' a 4:15/km, rec 1'30" trotando suave`,`4:15/km · RPE 7-8`,`1'30"`),RE(6,`35' de rodaje suave`),RE(8,`8 km de rodaje suave y continuo`)],
+ 5:[RQ(9,`Serie principal: 4 × 1.000 m a 4:25/km, rec 90" trotando suave`,`4:25/km (4:25 por 1.000) · RPE 7`,`90"`),RQ(8,`Tempo: 20' continuos a 4:40/km`,`4:40/km · RPE 6-7`,`n/a`,'tt'),RE(11,`11 km de rodaje suave y continuo`)],
+ 6:[RQ(10,`Serie principal: 5 × 1.000 m a 4:22/km, rec 90" trotando suave`,`4:22/km · RPE 7`,`90"`),RQ(9,`Tempo: 25' continuos a 4:38/km`,`4:38/km · RPE 6-7`,`n/a`,'tt'),RE(12,`12 km de rodaje suave y continuo`)],
+ 7:[RQ(11,`Serie principal: 6 × 1.000 m a 4:20/km, rec 90" trotando suave`,`4:20/km · RPE 7-8`,`90"`),RQ(11,`Tempo: 2 × 15' a 4:36/km, rec 3' trotando suave`,`4:36/km · RPE 7`,`3'`,'tt'),
+   [['w',`Inicio: 5' andando rápido + 5' trote muy suave (FC < 122)`,1,`5:50-6:10`,`n/a`,KM],['e',`8 km de rodaje suave`,8,`5:15-5:50 · FC Z2`,`n/a`,KM],['m',`Últimos 3 km a 4:50/km (progresivo, sin forzar)`,3,`4:50/km`,`n/a`,KM],['c',`Final: 5' andando + estiramientos 5'`,`10 min`,`suave`,`n/a`]]],
+ 8:[RQ(8,`Serie principal: 4 × 1.000 m a 4:20/km, rec 90" trotando suave`,`4:20/km · RPE 7`,`90"`),RE(7,`30' de rodaje suave`,`6 progresiones de 20"`),RE(9,`9 km de rodaje suave y continuo`)],
+ 9:[RQ(11,`Serie principal: 5 × 1.000 m a 4:15/km, rec 90" trotando suave`,`4:15/km · RPE 8`,`90"`),RQ(10,`Tempo: 3 × 10' a 4:34/km, rec 2' trotando suave. Alternativa: control de 3 km a tope (menos de 13:00 = en objetivo)`,`4:34/km · RPE 7`,`2'`,'tt'),RE(13,`13 km de rodaje suave y continuo`)],
+ 10:[RQ(10,`Serie principal: 6 × 800 m en 3:18 (4:08/km), rec 75" trotando suave`,`4:08/km · RPE 8`,`75"`),RQ(10,`Tempo: 30' continuos a 4:32/km`,`4:32/km · RPE 7`,`n/a`,'tt'),RE(14,`14 km de rodaje suave y continuo`)],
+ 11:[RQ(11,`Serie principal: 4 × 1.200 m en 5:06 (4:15/km), rec 2' trotando suave`,`4:15/km · RPE 8`,`2'`),RQ(11,`Tempo: 5 × 5' a 4:30/km, rec 1' trotando suave`,`4:30/km · RPE 7`,`1'`,'tt'),RE(14,`14 km de rodaje suave y continuo`)],
+ 12:[RQ(8,`Serie principal: 6 × 400 m en 1:40 (4:10/km), rec 1' trotando suave`,`4:10/km · RPE 8`,`1'`),RE(7,`30' de rodaje suave`,`6 progresiones de 20"`),RE(10,`10 km de rodaje suave y continuo`)],
+ 13:[RQ(10,`Serie principal: 3 × 1.600 m en 6:48 (4:15/km), rec 2'30" trotando suave`,`4:15/km · RPE 8`,`2'30"`),RE(5,`25' de rodaje suave`,`4 progresiones de 20"`),RE(10,`10 km de rodaje suave y continuo`)],
+ 14:[RQ(8,`Serie principal: 3 × 1.000 m a 4:15/km, rec 2' trotando suave`,`4:15/km · RPE 7-8`,`2'`),RE(4.5,`20' de rodaje suave`,`4 progresiones de 20"`),
+   [['w',`Calentamiento: 15' trote suave + movilidad dinámica`,2.5,`5:40-6:00`,`n/a`,KM],['t',`4 progresiones de 20" y 2' de pausa antes de la salida`,`≈ 5 min`,`soltando`,`andando`],['q',`CARRERA: 5K objetivo 21:15, primer km a 4:17`,5,`4:15/km (21:15)`,`n/a`,KM],['c',`Trote muy suave 5' + estiramientos`,`10 min`,`suave`,`n/a`]]]
+};
+const rNOTE={3:`Campus de Calpe del 1 al 6 de enero: el volumen extra es de bici (en el campus, sustituye la bici de montaña por carretera). Mantén las series de carrera; si no hay piscina, haz solo la sesión de natación que te quede.`,
+  4:`Semana de descarga y final del campus de Calpe (hasta el miércoles 6).`,
+  9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
+  14:`Semana de la carrera: bici de montaña corta y sin riesgos; el sábado, descanso total o 15' de trote con 4 progresiones.`};
+const rTAG={3:['camp','Campus Calpe'],4:['camp','Descarga + Calpe']};
+const BIKE_H=[6,7,12,10,8,9,10,6,10,11,12,7,9,2.5];
+
+/* ---------- miércoles (fuerza) y sábado (bici, natación C) ---------- */
+const STR=[
+ ['w',`Calentamiento: 5' bici suave o comba + movilidad de cadera y hombro + 10 puentes de glúteo`,`5 min`,`suave`,`n/a`],
+ ['b',`3 × 8 sentadilla búlgara por pierna (peso moderado)`,`3 series`,`RPE 7, sin llegar al fallo: las series de carrera están cerca`,`60"`],
+ ['b',`3 × 8 peso muerto rumano a una o dos piernas`,`3 series`,`RPE 7, espalda neutra`,`60"`],
+ ['b',`3 × 10 puente de glúteo a una pierna + 3 × 12 elevación de gemelos`,`3 series`,`controlado`,`45"`],
+ ['b',`3 × 12 remo con banda o mancuerna + 3 × 12 pájaros (hombro posterior)`,`3 series`,`escápulas atrás y abajo`,`45"`],
+ ['b',`3 × 40" plancha frontal + 3 × 30" plancha lateral por lado`,`3 series`,`sin hundir la cadera`,`30"`],
+ ['c',`Estiramientos 5': cadera, isquios, pectoral`,`5 min`,`suave`,`n/a`]];
+const STR_L=[
+ ['w',`Calentamiento: 5' movilidad de cadera y hombro`,`5 min`,`suave`,`n/a`],
+ ['b',`2 × 12 remo con banda + 2 × 12 pájaros`,`2 series`,`ligero, activar sin fatigar`,`45"`],
+ ['b',`2 × 10 puente de glúteo a una pierna + 2 × 40" plancha frontal`,`2 series`,`controlado`,`30"`],
+ ['c',`Estiramientos 5'`,`5 min`,`suave`,`n/a`]];
+const hm=min=>Math.floor(min/60)+' h'+(min%60?' '+String(min%60).padStart(2,'0')+' min':'');
+function tueBike(min,afterRun){return {name:'Bici suave',kind:'bike',tot:min+' min',blocks:[
+  ['b',`${min-10}' en Z2, cadencia 85-95 rpm`+(afterRun?` (a continuación de la carrera, tras 10' de pausa con 30 g de hidratos, o en otro hueco del día)`:''),`${min-10} min`,`111-150 W · FC Z2 (122-151)`,`n/a`],
+  ['c',`Vuelta a la calma: 10' muy suave + estiramientos`,`10 min`,`< 111 W`,`n/a`]]}}
+function mtb(min,climbs,easy){
+  const main=[];
+  const body=min-15-10;
+  if(climbs){main.push(['b',`Pista y sendero en Z2: ${body-24}'`,`${body-24} min`,`FC Z2 (122-151) · técnica en sendero`,`n/a`]);
+    main.push(['b',`4 × 6' de subida sostenida, bajada recuperando`,`24 min`,`RPE 6-7 · FC Z3 (152-166)`,`bajada`])}
+  else main.push(['b',easy?`${body}' tranquilos por pista, sin riesgos y sin forzar`:`${body}' en Z2 por pista y sendero`,`${body} min`,`FC Z2 (122-151)`,`n/a`]);
+  return {name:'Bici de montaña',kind:'bike',tot:hm(min),blocks:[['w',`Calentamiento: 15' suave por pista, activando brazos y core`,`15 min`,`FC < 122`,`n/a`],...main,['c',`Vuelta a la calma: 10' suave + estiramientos`,`10 min`,`suave`,`n/a`]]}}
+
+function satBike(min){
+  const ss=min>=150;
+  const main=ss?[['b',`Z2 continuo ${min-25-30}'`,`${min-25-30} min`,`111-150 W · 85-95 rpm`,`n/a`],['b',`2 × 15' sweet spot, rec 5' suave`,`35 min`,`176-188 W`,`5'`]]
+              :[['b',`Z2 continuo ${min-25}'`,`${min-25} min`,`111-150 W · 85-95 rpm`,`n/a`]];
+  return {name:`Bici de carretera larga (opcional)`,kind:'bike',tot:hm(min),
+    blocks:[['w',`Calentamiento: 15' progresivo hasta Z2`,`15 min`,`< 111 W`,`n/a`],...main,['c',`Vuelta a la calma: 10' muy suave + estiramientos`,`10 min`,`suave`,`n/a`]]};
+}
+const SWIM_C=[
+ ['w',`Calentamiento: 300 crol suave`,300,`1:55-2:02`,`10"`],
+ ['t',`Técnica: 6×50 (25 ejercicio / 25 nado)`,300,`libre, atención al agarre`,`15"`],
+ ['p',`Aeróbico: 3 × 400 (200 crol / 200 con pull)`,1200,`1:48-1:54`,`20"`],
+ ['c',`Vuelta a la calma`,200,`suave, alternando estilos`,`n/a`]];
+
+/* ---------- montaje ---------- */
+const FASE=n=>n<=8?'Fase 1 · Base y umbral':(n<=16?'Fase 2 · Resistencia específica':'Fase 3 · Afinado');
+const START=new Date(2026,11,14);
+const addDays=(d,k)=>{const x=new Date(d.getTime());x.setDate(x.getDate()+k);return x};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DOW=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const lbl=d=>d.getDate()+' '+MES[d.getMonth()];
+const fm=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fk=n=>String(+n.toFixed(1)).replace('.',',');
+function blockHTML(b){
+  const u=b[5]||'m',q=b[2];
+  const qt=typeof q==='number'?(u==='km'?fk(q)+' km':fm(q)+' m'):q;
+  return '<div class="blk '+(b[0]==='t'&&b.length>5?'t':b[0])+'"><div class="t">'+b[1]+'</div><div class="s">Ritmo: '+b[3]+' · Descanso: '+b[4]+'</div><div class="m">'+qt+'</div></div>';
+}
+function sessHTML(s,key){
+  let tot=s.tot;
+  if(!tot){
+    const m=s.blocks.filter(b=>typeof b[2]==='number'&&(b[5]||'m')==='m').reduce((a,b)=>a+b[2],0);
+    const k=s.blocks.filter(b=>typeof b[2]==='number'&&b[5]==='km').reduce((a,b)=>a+b[2],0);
+    tot=k?fk(k)+' km':fm(m)+' m';
+  }
+  const chk=key?'<label class="chk"><input type="checkbox" class="done" data-k="'+key+'"> hecha</label>':'';
+  return '<div class="sess '+s.kind+'"><div class="sh"><span>'+s.name+'</span>'+chk+'<span class="tot">'+tot+'</span></div>'+s.blocks.map(blockHTML).join('')+'</div>';
+}
+const freeS=(t,name)=>({kind:'free',name:name||'Libre',blocks:[],free:t});
+const SW=(name,blocks)=>({kind:'swim',name,blocks});
+const RU=(name,blocks)=>({kind:'run',name,blocks});
+
+const nav=ROOT.getElementById('weeknav');
+const cont=ROOT.getElementById('weeks');
+const now=new Date();const todayKey=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+let curWeek=0;
+WEEKS.forEach(w=>{
+  const ini=addDays(START,7*(w.n-1)),end=addDays(ini,6);
+  const isCur=now>=ini&&now<addDays(end,1);if(isCur)curWeek=w.n;
+  const a=document.createElement('a');a.href='javascript:void(0)';a.addEventListener('click',e=>{e.preventDefault();ROOT.getElementById('s'+w.n).scrollIntoView({behavior:'smooth'})});a.textContent=w.n;a.id='nav'+w.n;
+  if(w.tag)a.className='sp';nav.appendChild(a);
+  const run=w.n<=14?rWEEKS[w.n]:null;
+  const days=[[],[],[],[],[],[],[]];
+  let swimM=0,runK=0,bikeMin=0;
+  const lightW=(w.n===14||w.n===20);
+  const H=BIKE_H[w.n-1]?BIKE_H[w.n-1]*60:null;
+  let tue=w.n===14||w.n===20?30:60;
+  let thu=H?Math.min(180,Math.max(60,Math.round(H*0.3/15)*15)):120;
+  if(w.n===14)thu=60;if(w.n===20)thu=45;
+  const sat=(H&&w.n<14)?Math.min(300,Math.round((H-tue-thu)/15)*15):0;
+  days[0].push({kind:'bike',name:lightW?'Fuerza ligera 20\'':'Fuerza 40\'',blocks:lightW?STR_L:STR,tot:lightW?'20 min':'40 min'});
+  days[1].push(tueBike(tue,!!run));
+  days[3].push(mtb(thu,![4,8,12,14,20].includes(w.n)&&w.n<=19,[4,8,12,14,20].includes(w.n)));
+  bikeMin=tue+thu+(sat>=90?sat:0);
+  if(w.custom){
+    days[0].unshift(SW('Natación',w.custom[0].blocks));
+    days[2].push(SW('Natación',w.custom[1].blocks));
+    days[5].push(SW('Natación (opcional)',w.custom[2].blocks));
+    days[4].push(freeS(`Descanso. Revisa material y logística del domingo.`));
+    days[6].push({kind:'race',name:'Domingo 2 de mayo, 8:00 h · Half Triatlón de Sevilla',blocks:[],race:true});
+    [0,1].forEach(i=>swimM+=w.custom[i].blocks.reduce((x,b)=>x+b[2],0));
+  }else{
+    days[0].unshift(SW(SA,w.A));days[2].push(SW(SB,w.B));
+    [w.A,w.B].forEach(bl=>swimM+=bl.reduce((x,b)=>x+b[2],0));
+    if(w.n>=9&&![12,16,19].includes(w.n))days[5].push(SW('Natación C (opcional)',SWIM_C));
+    if(sat>=90)days[5].push(satBike(sat));
+    if(run){
+      days[1].unshift(RU('Carrera · series',run[0]));
+      days[4].push(RU(w.n===14?'Carrera · activación':'Carrera · '+(run[1].some(b=>b[0]==='tt')?'tempo':'suave'),run[1]));
+      days[6].push(RU(w.n===14?'CARRERA 5K · objetivo 21:15':'Carrera · tirada larga',run[2]));
+      run.forEach(s=>s.forEach(b=>{if(b[5]==='km')runK+=b[2]}));
+    }else{
+      [4,6].forEach(i=>days[i].push(freeS(`Sin plan de carrera (tras el 5K). Descanso o paseo activo.`)));
+    }
+    if(w.n===14)days[5]=[freeS(`Descanso total o 15' de trote con 4 progresiones.`)];
+    if(w.n===1&&run){
+      /* cambio de la semana 1: martes bici de TrainingPeaks, series de carrera al miércoles */
+      const r=days[1].shift();r.name='Carrera · series (movidas del martes)';days[2].unshift(r);
+      days[1]=[{name:'Bici AE2 + Hiperv. (TrainingPeaks)',kind:'bike',tot:'2 h',blocks:[
+        ['w',`30' activo en Z2`,`30 min`,`122-142 W · Z2`,`n/a`],
+        ['b',`10 × (1' difícil + 5' fácil)`,`60 min`,`1' a 193-215 W, Z4, 120-150 rpm · 5' a 102-122 W, Z1-2`,`5' fácil`],
+        ['c',`30' activo en Z2`,`30 min`,`122-142 W · Z2`,`n/a`]]}];
+      bikeMin+=60;
+    }
+  }
+  if(!days[5].length)days[5].push(freeS(`Descanso.`));
+  const bikeTxt='<b class="bk">'+hm(bikeMin)+'</b> bici';
+  const tag=w.tag?'<span class="tag '+w.tag[0]+'">'+w.tag[1]+'</span>':(rTAG[w.n]?'<span class="tag camp">'+rTAG[w.n][1]+'</span>':'');
+  const tag2=(w.tag&&rTAG[w.n])?'<span class="tag camp">'+rTAG[w.n][1]+'</span>':'';
+  const dayHTML=days.map((cards,i)=>{
+    const d=addDays(ini,i);const isT=d.getTime()===todayKey;
+    const kinds=[...new Set(cards.map(c=>c.kind))].join(' ');
+    const inner=cards.map((c,j)=>{
+      if(c.free)return '<div class="sess free"><div class="sh"><span>'+c.name+'</span></div><p>'+c.free+'</p></div>';
+      if(c.race)return '<div class="sess race"><div class="sh"><span>'+c.name+'</span></div><div class="racebox">1.900 m. Primeros 200 m controlados (1:42 como mínimo, nunca por debajo de 1:40). Del 200 al 1.700, 1:40 estable, orientándote cada 8-10 ciclos. Últimos 200 m: si te sobra, acelera sin vaciarte; las piernas son para los 83 km. Antes de salir, 5 min de nado suave y 2-3 aceleraciones de 15".</div></div>';
+      return sessHTML(c,'s'+w.n+'-'+i+'-'+j);
+    }).join('');
+    return '<div class="day'+(isT?' today':'')+'" data-kinds="'+kinds+'"><div class="dn">'+DOW[i]+' '+lbl(d)+(isT?' · hoy':'')+'</div>'+inner+'</div>';
+  }).join('');
+  const note=(w.n<=14&&rNOTE[w.n])?'<p class="wnote">'+rNOTE[w.n]+'</p>':'';
+  const art=document.createElement('article');
+  art.className='week'+(isCur?' cur':'');art.id='s'+w.n;
+  art.innerHTML='<div class="wh"><h3>Semana '+w.n+'</h3><span class="dates">'+lbl(ini)+' - '+lbl(end)+'</span>'+tag+tag2+'<span class="fase">'+FASE(w.n)+'</span></div>'+
+   '<div class="wtot"><span><b class="sw">'+fm(swimM)+' m</b> natación</span>'+(run?'<span><b class="ru">'+fk(runK)+' km</b> carrera</span>':'<span>Sin plan de carrera</span>')+'<span>'+bikeTxt+'</span>'+'</div>'+note+'<div class="days">'+dayHTML+'</div>';
+  cont.appendChild(art);
+});
+if(curWeek)ROOT.getElementById('nav'+curWeek).classList.add('cur');
+const banner=ROOT.getElementById('banner');
+if(!curWeek){
+  banner.textContent=now<START?'El plan empieza el lunes 14 de diciembre. Viernes 11: rodaje muy suave de 30-40\' o descanso.':'El plan ha terminado.';
+}else banner.innerHTML='Estás en la <b>semana '+curWeek+'</b>.';
+
+/* filtro */
+function applyFilter(f){
+  ROOT.querySelectorAll('.fbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));
+  ROOT.querySelectorAll('.sess').forEach(s=>{s.hidden=f!=='all'&&!s.classList.contains(f)});
+  ROOT.querySelectorAll('.day').forEach(d=>{d.hidden=f!=='all'&&!d.dataset.kinds.split(' ').includes(f)});
+}
+ROOT.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>applyFilter(b.dataset.f)));
+
+ROOT.querySelectorAll('.done').forEach(c=>{
+  c.checked=store(c.dataset.k)==='1';
+  c.addEventListener('change',()=>store(c.dataset.k,c.checked?'1':'0'));
+});
+
+function parse(s){const m=String(s).trim().match(/^(\d+):(\d{1,2})$/);return m?parseInt(m[1],10)*60+parseInt(m[2],10):null}
+function fmt(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function calc(){
+  const a=parse(ROOT.getElementById('t400').value),b=parse(ROOT.getElementById('t200').value);
+  const out=ROOT.getElementById('calcout');
+  if(a===null||b===null||a<=b){out.innerHTML='<div class="note">Escribe los tiempos como m:ss (por ejemplo 6:32 y 3:09). El de 400 m debe ser mayor que el de 200 m.</div>';return}
+  const css=(a-b)/2,diff=css-100;
+  let msg='Tu CSS es <b>'+fmt(css)+'/100 m</b>. ';
+  msg+=diff<=0?'Ya estás en el ritmo objetivo de 1:40 o por debajo.':'Para sostener 1:40 en 1.900 m te faltan unos <b>'+Math.round(diff)+'" por 100</b> de CSS; el objetivo es llegar a ~1:38 en la semana 12.';
+  const rows=[['CSS (series de 100-150)',fmt(css-2)+' - '+fmt(css)],['CSS+2" (series de 150-200)',fmt(css+2)],['Umbral largo, CSS+3-5"',fmt(css+3)+' - '+fmt(css+5)],['Pull / aeróbico, CSS+6-12"',fmt(css+6)+' - '+fmt(css+12)],['Suave, CSS+13-20"',fmt(css+13)+' - '+fmt(css+20)],['Rápidos de 50 m (por 50)',fmt((css-10)/2)+' - '+fmt((css-8)/2)]];
+  out.innerHTML='<p>'+msg+'</p><div class="tablewrap"><table><thead><tr><th>Zona</th><th>Ritmo /100 m</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div>';
+}
+ROOT.getElementById('go').addEventListener('click',calc);calc();
+
+}
+(function(){var h=document.getElementById('pd-host');if(!h)return;var SR=h.attachShadow({mode:'open'});SR.innerHTML='<style>'+PD_CSS+'</style><div class="pd">'+PD_HTML+'</div>';initPlanDias(SR)})();
+</script>
+</body>
+</html>
