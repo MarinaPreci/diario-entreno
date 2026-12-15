@@ -996,11 +996,12 @@ const rWEEKS={
    [['w',`Calentamiento: 15' trote suave + movilidad dinámica`,2.5,`5:40-6:00`,`n/a`,KM],['t',`4 progresiones de 20" y 2' de pausa antes de la salida`,`≈ 5 min`,`soltando`,`andando`],['q',`CARRERA: 5K objetivo 21:15, primer km a 4:17`,5,`4:15/km (21:15)`,`n/a`,KM],['c',`Trote muy suave 5' + estiramientos`,`10 min`,`suave`,`n/a`]]]
 };
 const rNOTE={
-  4:`Semana de descarga: baja el volumen y recupera.`,
+  3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. Corre las tres salidas igual (suave, por sensaciones y FC; con cuestas, no mires el ritmo). Natación solo si encuentras piscina.`,
+  4:`Semana de descarga. Lunes 4 y martes 5 aún en Edimburgo: sin bici. Si no hay piscina el lunes, suma la natación A a la B. El miércoles 6 es de vuelta a casa.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
   14:`Semana de la carrera: bici de montaña corta y sin riesgos; el sábado, descanso total o 15' de trote con 4 progresiones.`};
 const rTAG={};
-const BIKE_H=[6,7,8,6,8,9,10,6,10,11,12,7,9,2.5];
+const BIKE_H=[6,7,8,5,8,9,10,6,10,11,12,7,9,2.5];
 
 /* ---------- miércoles (fuerza) y sábado (bici, natación C) ---------- */
 const STR=[
@@ -1123,6 +1124,9 @@ WEEKS.forEach(w=>{
       bikeMin+=60;
     }
   }
+  /* viaje a Edimburgo del 1 al 6 de enero: sin bici */
+  if(w.n===3){days[5]=[freeS(`Edimburgo: sin bici. Natación C solo si encuentras piscina; si no, paseo largo.`)];bikeMin-=(sat>=90?sat:0)}
+  if(w.n===4){days[1]=days[1].filter(c=>c.kind!=='bike');bikeMin-=tue}
   if(!days[5].length)days[5].push(freeS(`Descanso.`));
   const bikeTxt='<b class="bk">'+hm(bikeMin)+'</b> bici';
   const tag=w.tag?'<span class="tag '+w.tag[0]+'">'+w.tag[1]+'</span>':(rTAG[w.n]?'<span class="tag camp">'+rTAG[w.n][1]+'</span>':'');
