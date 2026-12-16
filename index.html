@@ -859,14 +859,14 @@ function renderAnalisis(){
   sel.onchange=calc;inp.oninput=calc;calc();
   renderAnalisis2();
   renderRecup();
-  renderResumen();
+  renderVistazo();
   /* eficiencia */
   var ef=runs.filter(function(a){return a.d>=8000&&a.pace&&a.fc}).map(function(a){return {x:pd(a.fecha),y:Math.round(60000/a.pace/a.fc*100),a:a}});
   numChart($("#a-eff"),[{name:"Eficiencia",color:getComputedStyle(document.documentElement).getPropertyValue("--c3").trim(),dots:true,pts:ef.map(function(e){return {x:e.x,y:e.y,tip:"<b>"+esc(fdate(e.a.fecha))+"</b><br>"+pace(e.a.pace)+" por km · "+e.a.fc+" lpm<br>"+f2(e.y/100)+" m/min por lpm"}})}],{label:"Eficiencia aeróbica de cada rodaje",empty:"Aún no hay rodajes con pulso medio.",fmt:function(v){return f2(v/100)},zero:false});
   var half=ef.length>=6?Math.floor(ef.length/2):0;
   $("#a-eff-note").textContent=ef.length?(half?"Media de los "+half+" primeros rodajes: "+f2(mean(ef.slice(0,half).map(function(e){return e.y}))/100)+". Media de los "+(ef.length-half)+" últimos: "+f2(mean(ef.slice(half).map(function(e){return e.y}))/100)+".":"Hacen falta al menos 6 rodajes con pulso para ver la tendencia."):"";
 }
-function renderResumen(){
+function renderVistazo(){
   var el=$("#rs");if(!el)return;
   var tl=weekAgg(),ci=curIdx(tl),w=tl[ci],td=today(),dow=(td.getDay()+6)%7;
   function hmn(m){m=Math.round(m);return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")}
