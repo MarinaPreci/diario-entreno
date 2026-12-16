@@ -200,7 +200,7 @@ textarea{min-height:64px;resize:vertical}
       <div class="panel"><h2>Natación: ritmo y tests</h2><p class="hint">Ritmo medio de cada sesión, metros por semana y evolución de tu CSS frente al objetivo de 1:40 por 100 m.</p><div class="kpis" id="an-kpis"></div><div class="chart" id="an-pace"></div><div class="legend" id="an-pace-lg"></div><div class="chart" id="an-m" style="margin-top:14px"></div><div id="an-css" style="margin-top:12px"></div><p class="hint" id="an-note" style="margin-top:8px"></p></div>
       </details>
       <details class="mas"><summary>Sueño y HRV</summary>
-      <div class="panel"><h2>Recuperación: sueño y HRV</h2><p class="hint">Datos de Garmin Connect. La duración y la puntuación del sueño son exactas; la HRV nocturna está leída de la gráfica de Garmin y es aproximada (±2 ms). Para actualizarlo, pídeme «lee el Garmin».</p><div class="kpis" id="rc-kpis"></div><p class="hint" id="rc-note" style="margin:6px 0 10px"></p><div class="chart" id="rc-sleep"></div><div class="legend" id="rc-sleep-lg"></div><div class="chart" id="rc-hrv" style="margin-top:14px"></div><div class="legend" id="rc-hrv-lg"></div></div>
+      <div class="panel"><h2>Recuperación: sueño y HRV</h2><p class="hint">Datos de Garmin Connect. La duración y la puntuación del sueño son exactas. La HRV es la media de 7 días de Garmin (días anteriores al 16 dic leídos de su gráfica, aprox. ±2 ms); la de cada noche solo se guarda desde el 16 dic. Para actualizarlo, pídeme «lee el Garmin».</p><div class="kpis" id="rc-kpis"></div><p class="hint" id="rc-note" style="margin:6px 0 10px"></p><div class="chart" id="rc-sleep"></div><div class="legend" id="rc-sleep-lg"></div><div class="chart" id="rc-hrv" style="margin-top:14px"></div><div class="legend" id="rc-hrv-lg"></div></div>
       </details>
     </section>
 
@@ -426,7 +426,7 @@ function load(){
     css:"nat_tests_css?select=id,fecha,t400_s,t200_s,css_s,notas&order=fecha,id",
     act:"ent_actividades?select=id,fecha,deporte,nombre,distancia_m,duracion_s,desnivel_m,ritmo_s_km,vel_kmh,esfuerzo,fc_media,potencia_media&order=inicio,id&limit=5000",
     rplan:"ent_plan_carrera?select=semana,ini:fecha_inicio,fin:fecha_fin,fase,etiqueta,martes,viernes,domingo,km_plan,bici_txt,bici_h_plan&order=semana",
-    rec:"rec_diaria?select=fecha,puntuacion,duracion_min,necesidad_min,acostarse,levantarse,hrv_ms&order=fecha"};
+    rec:"rec_diaria?select=fecha,puntuacion,duracion_min,necesidad_min,acostarse,levantarse,hrv_ms,hrv_noche_ms&order=fecha"};
   var keys=Object.keys(Q);
   return Promise.all(keys.map(function(k){return run(Q[k])})).then(function(r){
     var o={};keys.forEach(function(k,i){o[k]=r[i]});
@@ -437,7 +437,7 @@ function load(){
     DB.css=o.css.map(function(c){return {id:+c.id,fecha:c.fecha,t4:+c.t400_s,t2:+c.t200_s,css:+c.css_s,notas:c.notas}});
     DB.act=o.act.map(function(a){return {id:+a.id,fecha:a.fecha,dep:a.deporte,nombre:a.nombre||"",d:num(a.distancia_m)||0,t:num(a.duracion_s)||0,des:num(a.desnivel_m)||0,pace:num(a.ritmo_s_km),vel:num(a.vel_kmh),fe:num(a.esfuerzo),fc:num(a.fc_media),w:num(a.potencia_media)}});
     DB.rplan=o.rplan.map(function(p){return {semana:+p.semana,ini:p.ini,fin:p.fin,fase:p.fase,etiqueta:p.etiqueta,martes:p.martes,viernes:p.viernes,domingo:p.domingo,km:num(p.km_plan)||0,bici:p.bici_txt,h:num(p.bici_h_plan)||0}});
-    DB.rec=(o.rec||[]).map(function(r){return {fecha:r.fecha,p:num(r.puntuacion),d:num(r.duracion_min),n:num(r.necesidad_min),bed:r.acostarse,wake:r.levantarse,hrv:num(r.hrv_ms)}});
+    DB.rec=(o.rec||[]).map(function(r){return {fecha:r.fecha,p:num(r.puntuacion),d:num(r.duracion_min),n:num(r.necesidad_min),bed:r.acostarse,wake:r.levantarse,hrv:num(r.hrv_ms),hn:num(r.hrv_noche_ms)}});
     loaded=true;hideGate();window.__diarioAct=DB.act;window.dispatchEvent(new Event("diario-datos"));
     var n=new Date();$("#sync-t").textContent="Actualizado "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
     renderAll();
@@ -878,9 +878,11 @@ function renderVistazo(){
   if(R.length){
     var r14=R.slice(-14),dur=avg(r14.map(function(r){return r.d}).filter(Boolean)),nec=avg(r14.map(function(r){return r.n}).filter(Boolean));
     var hv=R.filter(function(r){return r.hrv}),a3=avg(hv.slice(-3).map(function(r){return r.hrv})),ap=avg(hv.slice(-17,-3).map(function(r){return r.hrv})),dp=(a3!=null&&ap)?(a3-ap)/ap:null;
-    var st=(dp!=null&&dp<=-.08)||dur<390?"bad":(nec-dur>60?"warn":"good");
-    card("Sueño y recuperación",st,"Duermes "+hmn(dur)+" de media y necesitas "+hmn(nec)+"."+(dp==null?"":" Tu HRV está un "+Math.abs(Math.round(dp*100))+" % "+(dp<0?"por debajo":"por encima")+" de tu media."));
-    if(dp!=null&&dp<=-.08)key.push("<b>Recuperación baja.</b> Duerme todo lo que puedas. Si hoy duermes menos de 6 h, cambia las series por un rodaje suave.");
+    var lastR=R[R.length-1],rec=lastR.hn&&lastR.hrv&&lastR.hn>=lastR.hrv*1.15,lowH=dp!=null&&dp<=-.08&&!rec;
+    var st=lowH||dur<390?"bad":(nec-dur>60||(dp!=null&&dp<=-.08)?"warn":"good");
+    card("Sueño y recuperación",st,"Duermes "+hmn(dur)+" de media y necesitas "+hmn(nec)+"."+(dp==null?"":" Tu HRV (media de 7 días) está un "+Math.abs(Math.round(dp*100))+" % "+(dp<0?"por debajo":"por encima")+" de lo habitual.")+(lastR.hn?" Anoche: "+hmn(lastR.d)+" y HRV de "+lastR.hn+" ms.":""));
+    if(lowH)key.push("<b>Recuperación baja.</b> Duerme todo lo que puedas. Si hoy duermes menos de 6 h, cambia las series por un rodaje suave.");
+    else if(rec&&dp!=null&&dp<=-.08)key.push("<b>Te estás recuperando.</b> Tu HRV de la última noche ("+lastR.hn+" ms) ha remontado. Puedes hacer la sesión de calidad con normalidad, sin pasarte.");
     else if(nec-dur>60)key.push("<b>Duermes menos de lo que necesitas.</b> Acostarte una hora antes te da más que cualquier ajuste del plan.");
   }else card("Sueño y recuperación","warn","Aún no hay datos. Pídeme «lee el Garmin».");
   /* carrera */
@@ -911,17 +913,17 @@ function renderRecup(){
    '<div class="kpi"><b>'+hmn(dur14)+'</b><span>de sueño medio, últimas 2 semanas. Necesitas unas '+hmn(nec14)+'</span></div>'+
    '<div class="kpi"><b>'+hmn(nec14-dur14)+'</b><span>de déficit medio por noche</span></div>'+
    '<div class="kpi"><b>'+short+'</b><span>noches de menos de 6 h en '+R.length+' noches</span></div>'+
-   '<div class="kpi"><b>'+(dh==null?"–":(dh>0?"+":"")+Math.round(dh)+" ms")+'</b><span>HRV de los últimos 3 días frente a los 14 anteriores</span></div>'+
+   '<div class="kpi"><b>'+(dh==null?"–":(dh>0?"+":"")+Math.round(dh)+" ms")+'</b><span>HRV (media de 7 días) de los últimos 3 días frente a los 14 anteriores</span></div>'+(last.hn?'<div class="kpi"><b>'+last.hn+' ms</b><span>HRV de la última noche</span></div>':'')+
    '<div class="kpi"><b>'+String(Math.floor(bm/60)).padStart(2,"0")+":"+String(bm%60).padStart(2,"0")+'</b><span>hora media de acostarte</span></div>';
-  var low=dh!=null&&ap&&dh/ap<=-.08;
+  var low=dh!=null&&ap&&dh/ap<=-.08&&!(last.hn&&last.hrv&&last.hn>=last.hrv*1.15);
   $("#rc-note").innerHTML=(low?'<b>Recuperación baja:</b> tu HRV está un '+Math.round(-dh/ap*100)+' % por debajo de tu media reciente. Prioriza dormir y baja el volumen o la intensidad de la próxima sesión de calidad. ':'Tu HRV está dentro de tu rango habitual. ')+'Último dato: '+esc(fdate(last.fecha))+'.';
   var sp=R.filter(function(r){return r.d}).map(function(r){return {x:pd(r.fecha),y:Math.round(r.d/6)/10,tip:"<b>"+esc(fdate(r.fecha))+"</b><br>"+hmn(r.d)+" de sueño"+(r.n?" (necesidad "+hmn(r.n)+")":"")+"<br>Puntuación "+(r.p==null?"–":r.p)+(r.bed?"<br>Dormir "+r.bed+" · despertar "+r.wake:"")}});
   var np=R.filter(function(r){return r.n}).map(function(r){return {x:pd(r.fecha),y:Math.round(r.n/6)/10}});
   numChart($("#rc-sleep"),[{color:cs("--muted"),pts:np,dash:true,w:1.5},{color:cs("--c1"),pts:sp,dots:true}],{label:"Horas de sueño por noche frente a la necesidad",empty:"Sin datos.",refs:[{y:7}],fmt:function(v){return String(Math.round(v*10)/10).replace(".",",")+" h"}});
   $("#rc-sleep-lg").innerHTML='<span><i style="background:'+cs("--c1")+'"></i>Horas de sueño</span><span><i style="background:'+cs("--muted")+'"></i>Necesidad según Garmin · línea de puntos: 7 h</span>';
-  var hp=hv.map(function(r){return {x:pd(r.fecha),y:r.hrv,tip:"<b>"+esc(fdate(r.fecha))+"</b><br>HRV nocturna ≈ "+r.hrv+" ms (aproximada)"}});
-  numChart($("#rc-hrv"),[{color:cs("--c3"),pts:hp,dots:true}],{label:"HRV nocturna media por noche",empty:"Sin datos de HRV.",zero:false,fmt:function(v){return Math.round(v)+" ms"}});
-  $("#rc-hrv-lg").innerHTML='<span><i style="background:'+cs("--c3")+'"></i>HRV nocturna (aproximada, leída de la gráfica de Garmin)</span>';
+  var hp=hv.map(function(r){return {x:pd(r.fecha),y:r.hrv,tip:"<b>"+esc(fdate(r.fecha))+"</b><br>HRV media de 7 días ≈ "+r.hrv+" ms"+(r.hn?"<br>HRV de esa noche: "+r.hn+" ms":"")}});
+  numChart($("#rc-hrv"),[{color:cs("--c3"),pts:hp,dots:true}],{label:"HRV: media de 7 días",empty:"Sin datos de HRV.",zero:false,fmt:function(v){return Math.round(v)+" ms"}});
+  $("#rc-hrv-lg").innerHTML='<span><i style="background:'+cs("--c3")+'"></i>HRV, media de 7 días de Garmin (aproximada antes del 16 dic)</span>';
 }
 function renderAnalisis2(){
   var tl=weekAgg(),ci=curIdx(tl),td=today(),cs=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
