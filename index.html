@@ -162,6 +162,7 @@ textarea{min-height:64px;resize:vertical}
 
   <main>
     <section class="view on" id="v-semana" aria-labelledby="tab-semana">
+      <div id="hoy-host"></div>
       <div class="kpis" id="s-kpis"></div>
       <div class="panel"><h2>Cómo va la carga</h2><p class="hint">Lectura automática de lo importado de Strava. El esfuerzo es el índice de Strava (sin unidad).</p><ul class="read" id="s-read"></ul></div>
       <div class="panel"><h2>Esfuerzo semanal por deporte</h2><p class="hint">Suma del esfuerzo de Strava de cada semana, de lunes a domingo. La fuerza no cuenta.</p><div class="chart" id="ch-load"></div><div class="legend" id="lg-load"></div></div>
@@ -1236,6 +1237,13 @@ WEEKS.forEach(w=>{
   cont.appendChild(art);
 });
 if(curWeek)ROOT.getElementById('nav'+curWeek).classList.add('cur');
+/* bloque "Hoy" arriba de la pestaña Semana */
+(function(){try{const hh=document.getElementById('hoy-host');const td=ROOT.querySelector('.day.today');if(!hh||!td)return;
+  const c=td.cloneNode(true);c.querySelectorAll('label.chk').forEach(x=>x.remove());
+  const dn=c.querySelector('.dn');if(dn)dn.textContent=dn.textContent.replace(' · hoy','');
+  const sr=hh.shadowRoot||hh.attachShadow({mode:'open'});
+  sr.innerHTML='<style>'+PD_CSS+'</style><div class="pd"><h2 style="margin:0 0 10px;font-size:1.2rem">Hoy, planificado</h2><div class="days">'+c.outerHTML+'</div></div>';
+}catch(e){}})();
 const banner=ROOT.getElementById('banner');
 if(!curWeek){
   banner.textContent=now<START?'El plan empieza el lunes 14 de diciembre. Viernes 11: rodaje muy suave de 30-40\' o descanso.':'El plan ha terminado.';
