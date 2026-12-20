@@ -69,6 +69,7 @@ section.view.on{display:block}
 .rskey{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .rskey.ok{border-left-color:var(--good)}.rskey.al{border-left-color:var(--bad)}
 .rskey h2{font-size:1.15rem;margin:0 0 6px}.rskey ul{margin:0;padding-left:20px}.rskey li{margin:4px 0;font-size:1.02rem;line-height:1.4}
+.rskey p{margin:6px 0;font-size:1.02rem;line-height:1.45}.rskey .rsdate{font-size:.85rem;color:var(--muted);margin:0 0 6px}.rskey .rsalerts{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 details.mas{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 details.mas>summary{padding:13px 16px;cursor:pointer;font-weight:700;font-size:1.02rem}
 details.mas[open]>summary{border-bottom:1px solid var(--line)}
@@ -157,7 +158,6 @@ textarea{min-height:64px;resize:vertical}
     <button role="tab" id="tab-analisis" data-v="analisis" aria-selected="false">Análisis</button>
     <button role="tab" id="tab-plan" data-v="plan" aria-selected="false">Plan</button>
     <button role="tab" id="tab-alim" data-v="alim" aria-selected="false">Pauta Elías</button>
-    <button role="tab" id="tab-dieta" data-v="dieta" aria-selected="false">Dieta propuesta</button>
   </nav>
 
   <main>
@@ -305,71 +305,6 @@ textarea{min-height:64px;resize:vertical}
       </div>
     </section>
 
-    <section class="view" id="v-dieta" aria-labelledby="tab-dieta">
-      <div class="panel"><h2>Dieta propuesta para 60 kg y 167 cm</h2>
-        <p class="hint">Una semana completa con gramos, distinta a la pauta de Elías, ajustada al entreno de cada día de tu plan.</p>
-        <div class="tablewrap"><table><thead><tr><th>Tipo de día</th><th>Cuándo</th><th class="n">kcal</th><th class="n">Hidratos (con el entreno)</th><th class="n">Proteína</th><th class="n">Grasa</th></tr></thead><tbody>
-          <tr><td><b>Descanso</b></td><td>Sábado sin bici</td><td class="n">2.000</td><td class="n">190 g (3,2 g/kg)</td><td class="n">120 g</td><td class="n">80 g</td></tr>
-          <tr><td><b>Moderado</b></td><td>Lunes y miércoles</td><td class="n">2.290-2.300</td><td class="n">240 g (4,0 g/kg)</td><td class="n">140 g</td><td class="n">85 g</td></tr>
-          <tr><td><b>Alto</b></td><td>Martes, jueves, viernes y domingo</td><td class="n">2.510-2.700</td><td class="n">300-350 g (5,0-5,8 g/kg)</td><td class="n">115-140 g</td><td class="n">80-95 g</td></tr>
-          <tr><td><b>Muy alto</b></td><td>Montaña de más de 2 h, bici larga</td><td class="n">3.100-3.200</td><td class="n">unos 430 g (7,2 g/kg)</td><td class="n">145-155 g</td><td class="n">85 g</td></tr>
-        </tbody></table></div>
-        <ul class="read">
-          <li><b>Versión con menos hidratos:</b> baja alrededor de 1 g/kg respecto a la primera (de 6,5 a 5-5,5 g/kg en día alto, de 5,5 a 4,2 en moderado). Para no perder energía, esa parte la ocupan grasa buena (aceite, aguacate, frutos secos) y algo de proteína, así que las kcal bajan poco.</li>
-          <li><b>Tu día:</b> desayunas y entrenas por la mañana, trabajas de tarde. Horario tipo: desayuno 1,5-2 h antes de entrenar, entreno, comida nada más acabar (es tu recuperación), merienda en el trabajo y cena al salir. Lo que tomas durante el entreno cuenta dentro del total de cada día.</li>
-          <li><b>Cómo están repartidos los hidratos:</b> se concentran en el desayuno (antes de entrenar), durante el entreno y en la comida (después). Merienda y cena llevan menos: proteína, verdura y grasa buena, con hidratos solo moderados. Así llegas con combustible a la sesión y recuperas justo después, que es cuando mejor se aprovechan.</li>
-          <li><b>De dónde sale:</b> metabolismo basal de 1.260 kcal (Mifflin-St Jeor: 60 kg, 167 cm, 45 años). Con 8-12 h de entreno a la semana, el gasto medio ronda las 2.300-2.600 kcal. Los hidratos siguen el rango bajo de las guías ACSM/Academy of Nutrition and Dietetics/DC (2016). Proteína de unos 2 g/kg, repartida en las 4 comidas.</li>
-          <li><b>Lo que supongo:</b> que quieres mantener el peso y que no tienes alergias ni intolerancias. El desayuno previo va bajo en fibra y grasa, para que no te pese en la sesión. Si algún día entrenas a otra hora, mueve el desayuno y la comida de sitio y deja el resto igual.</li>
-          <li><b>Verduras:</b> las que prefieras (judías verdes, calabacín, brócoli, pimiento, espinacas, ensalada). En la tabla van en gramos para que no cambie el total.</li>
-          <li><b>Pesos en crudo y sin piel ni espinas</b>, salvo las legumbres, que van ya cocidas (bote), como en la pauta de Elías. Los macros por toma son aproximados (±10 %).</li>
-          <li><b>Señales para volver a subirlos:</b> piernas vacías en las series, hambre que no se quita, mal sueño, o ritmos que no salen en el segundo bloque de la sesión. Si pasa, sube 40 g de arroz o pasta en la comida y 40 g de pan en la merienda. No bajes de 3 g/kg en días de entreno ni de 5 en los de más de 2 h.</li>
-        </ul>
-      </div>
-
-      <div class="panel"><h2>Lunes · Moderado</h2><p class="hint">Natación A + fuerza</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>70 g de pan blanco · 2 huevos revueltos (110 g) · 5 g de aceite de oliva · 1 plátano pequeño (100 g de pulpa) · 100 g de yogur griego 0%</td><td class="n">535</td><td class="n">61</td><td class="n">31</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>100 g de arroz · 120 g de pechuga de pollo · 250 g de verduras · 10 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">684</td><td class="n">97</td><td class="n">40</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>200 g de yogur griego 0% · 50 g de frutos rojos o arándanos · 40 g de frutos secos · 30 g de pan integral</td><td class="n">450</td><td class="n">28</td><td class="n">30</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>200 g de patata · 160 g de merluza · 250 g de verduras · 20 g de aceite de oliva · 40 g de aguacate · 100 g de fruta de temporada</td><td class="n">634</td><td class="n">55</td><td class="n">37</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. La natación y la fuerza no pasan de 75 min cada una.</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>4.0 g/kg de hidratos · 2.3 g/kg de proteína · 84 g de grasa</td><td class="n"><b>2303</b></td><td class="n"><b>241</b></td><td class="n"><b>138</b></td></tr></tbody></table></div></div><div class="panel"><h2>Martes · Alto</h2><p class="hint">Series de carrera + bici</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>60 g de avena · 250 ml de leche semidesnatada · 1 plátano pequeño (100 g de pulpa) · 10 g de miel o mermelada · 10 g de frutos secos</td><td class="n">518</td><td class="n">77</td><td class="n">19</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>90 g de pasta · 130 g de ternera magra · 150 g de tomate · 150 g de verduras · 10 g de aceite de oliva · 150 g de fruta de temporada</td><td class="n">740</td><td class="n">91</td><td class="n">43</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>100 g de queso fresco batido 0% · 40 g de pan integral · 35 g de frutos secos · 150 g de fruta de temporada</td><td class="n">426</td><td class="n">38</td><td class="n">19</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>250 g de boniato · 130 g de salmón fresco · 200 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">705</td><td class="n">68</td><td class="n">34</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua en la carrera. Sigues con la bici suave de 60 min con 500 ml de isotónica. Cuenta: 500 ml de isotónica al 6 % (30 g de hidratos).</td><td class="n">120</td><td class="n">30</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>5.1 g/kg de hidratos · 1.9 g/kg de proteína · 88 g de grasa</td><td class="n"><b>2508</b></td><td class="n"><b>304</b></td><td class="n"><b>115</b></td></tr></tbody></table></div></div><div class="panel"><h2>Miércoles · Moderado</h2><p class="hint">Natación B</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>70 g de pan blanco · 30 g de jamón serrano · 80 g de tomate · 5 g de aceite de oliva · 1 plátano pequeño (100 g de pulpa) · 150 g de yogur griego 0%</td><td class="n">482</td><td class="n">65</td><td class="n">32</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>250 g de lentejas cocidas (bote) · 40 g de arroz · 60 g de pechuga de pollo · 150 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">716</td><td class="n">97</td><td class="n">42</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>150 g de yogur griego 0% · 30 g de avena en copos · 40 g de frutos secos · 100 g de fruta de temporada</td><td class="n">482</td><td class="n">36</td><td class="n">27</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>40 g de arroz · 130 g de gambas · 1 huevo · 250 g de verduras · 15 g de aceite de oliva · 50 g de aguacate</td><td class="n">609</td><td class="n">43</td><td class="n">38</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. La natación B dura unos 60 min.</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>4.0 g/kg de hidratos · 2.3 g/kg de proteína · 83 g de grasa</td><td class="n"><b>2288</b></td><td class="n"><b>241</b></td><td class="n"><b>139</b></td></tr></tbody></table></div></div><div class="panel"><h2>Jueves · Alto</h2><p class="hint">Bici de montaña (1,5-2 h)</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>80 g de pan blanco · 50 g de queso fresco batido 0% · 15 g de miel o mermelada · 1 plátano pequeño (100 g de pulpa) · 150 g de yogur griego 0%</td><td class="n">456</td><td class="n">80</td><td class="n">27</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>75 g de arroz · 120 g de pechuga de pollo · 200 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada · 30 g de aguacate</td><td class="n">676</td><td class="n">76</td><td class="n">38</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>200 g de yogur griego 0% · 25 g de copos de maíz · 50 g de frutos rojos o arándanos · 40 g de frutos secos</td><td class="n">470</td><td class="n">36</td><td class="n">29</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>200 g de garbanzos cocidos (bote) · 100 g de patata · 90 g de bacalao desalado · 1 huevo · 150 g de verduras · 20 g de aceite de oliva</td><td class="n">720</td><td class="n">61</td><td class="n">45</td></tr><tr><td><b>Durante el entreno</b></td><td>Unos 50 g de hidratos por hora: 900 ml de isotónica (54 g) y, en la segunda mitad, 1 plátano pequeño y 30 g de dulce de membrillo. Cuenta: 900 ml de isotónica al 6 % (54 g de hidratos) · 1 plátano pequeño (100 g de pulpa) · 30 g de dulce de membrillo.</td><td class="n">378</td><td class="n">93</td><td class="n">1</td></tr><tr><td><b>Total del día</b></td><td>5.8 g/kg de hidratos · 2.3 g/kg de proteína · 80 g de grasa</td><td class="n"><b>2700</b></td><td class="n"><b>347</b></td><td class="n"><b>141</b></td></tr></tbody></table></div></div><div class="panel"><h2>Viernes · Alto</h2><p class="hint">Carrera (tempo o suave)</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (1,5-2 h antes de entrenar)</b></td><td>60 g de avena · 250 ml de leche semidesnatada · 1 plátano pequeño (100 g de pulpa) · 80 g de frutos rojos o arándanos · 10 g de frutos secos</td><td class="n">526</td><td class="n">77</td><td class="n">20</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>100 g de arroz · 150 g de solomillo de cerdo · 250 g de verduras · 15 g de aceite de oliva · 150 g de fruta de temporada</td><td class="n">808</td><td class="n">102</td><td class="n">44</td></tr><tr><td><b>Merienda (en el trabajo)</b></td><td>50 g de pan integral · 50 g de atún al natural (lata) · 80 g de tomate · 10 g de aceite de oliva · 30 g de frutos secos</td><td class="n">464</td><td class="n">26</td><td class="n">23</td></tr><tr><td><b>Cena (al salir del trabajo)</b></td><td>200 g de ñoquis · 80 g de salmón ahumado · 200 g de verduras · 20 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">711</td><td class="n">82</td><td class="n">29</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. Si el tempo es largo o intenso, 2 dátiles (20 g) a mitad de sesión. Cuenta: 2 dátiles (20 g).</td><td class="n">56</td><td class="n">13</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>5.0 g/kg de hidratos · 1.9 g/kg de proteína · 95 g de grasa</td><td class="n"><b>2564</b></td><td class="n"><b>300</b></td><td class="n"><b>117</b></td></tr></tbody></table></div></div><div class="panel"><h2>Sábado · Descanso</h2><p class="hint">Descanso (o bici larga opcional)</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno</b></td><td>60 g de pan integral · 100 g de queso fresco batido 0% · 40 g de aguacate · 150 g de fruta de temporada · 150 g de yogur griego 0% · 20 g de frutos secos</td><td class="n">534</td><td class="n">53</td><td class="n">34</td></tr><tr><td><b>Comida</b></td><td>250 g de patata · 120 g de pechuga de pollo · 250 g de verduras · 15 g de aceite de oliva · 100 g de fruta de temporada</td><td class="n">567</td><td class="n">62</td><td class="n">37</td></tr><tr><td><b>Merienda</b></td><td>150 g de fruta de temporada · 35 g de frutos secos · 100 g de frutos rojos o arándanos</td><td class="n">322</td><td class="n">27</td><td class="n">8</td></tr><tr><td><b>Cena</b></td><td>60 g de pasta integral · 80 g de atún al natural (lata) · 150 g de tomate · 150 g de verduras · 15 g de aceite de oliva · 1 huevo duro</td><td class="n">573</td><td class="n">50</td><td class="n">38</td></tr><tr><td><b>Durante el entreno</b></td><td>Sin entreno. Si haces bici larga de más de 2 h, usa el día muy alto de abajo.</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td><b>Total del día</b></td><td>3.2 g/kg de hidratos · 2.0 g/kg de proteína · 80 g de grasa</td><td class="n"><b>1997</b></td><td class="n"><b>192</b></td><td class="n"><b>118</b></td></tr></tbody></table></div></div><div class="panel"><h2>Domingo · Alto</h2><p class="hint">Tirada larga</p><div class="tablewrap"><table><thead><tr><th>Toma</th><th>Menú (pesos en crudo)</th><th class="n">kcal</th><th class="n">HC g</th><th class="n">Prot. g</th></tr></thead><tbody><tr><td><b>Desayuno (2-3 h antes de correr)</b></td><td>60 g de avena · 250 ml de leche semidesnatada · 1 plátano pequeño (100 g de pulpa) · 10 g de miel o mermelada · 15 g de frutos secos</td><td class="n">548</td><td class="n">77</td><td class="n">20</td></tr><tr><td><b>Comida (al terminar de entrenar)</b></td><td>60 g de pan blanco · 40 g de jamón serrano · 100 g de tomate · 10 g de aceite de oliva · 85 g de arroz · 120 g de pechuga de pollo · 200 g de verduras · 10 g de aceite de oliva · 150 g de fruta de temporada</td><td class="n">990</td><td class="n">122</td><td class="n">57</td></tr><tr><td><b>Merienda</b></td><td>200 g de yogur griego 0% · 20 g de copos de maíz · 30 g de frutos secos · 100 g de fruta de temporada</td><td class="n">414</td><td class="n">37</td><td class="n">28</td></tr><tr><td><b>Cena</b></td><td>250 g de patata · 150 g de merluza · 200 g de verduras · 20 g de aceite de oliva · 30 g de aguacate · 100 g de fruta de temporada</td><td class="n">636</td><td class="n">61</td><td class="n">35</td></tr><tr><td><b>Durante el entreno</b></td><td>Agua. Pasados 45 min, 3 dátiles (30 g). Cuenta: 3 dátiles (30 g).</td><td class="n">84</td><td class="n">20</td><td class="n">1</td></tr><tr><td><b>Total del día</b></td><td>5.3 g/kg de hidratos · 2.3 g/kg de proteína · 89 g de grasa</td><td class="n"><b>2672</b></td><td class="n"><b>316</b></td><td class="n"><b>139</b></td></tr></tbody></table></div></div>
-
-      <div class="panel"><h2>Día muy alto: lo que se añade</h2>
-        <p class="hint">Jueves de montaña de más de 2 h, bici larga del sábado. Sobre el menú de día alto, suma:</p>
-        <ul class="read">
-          <li>Desayuno: 30 g más de pan blanco con 15 g de miel o mermelada.</li>
-          <li>Comida de después: 40 g más de arroz o pasta.</li>
-                    <li>Al acabar, si la comida va a tardar más de 1 h: batido de 250 ml de leche semidesnatada, 25 g de copos de maíz y 1 plátano pequeño (100 g de pulpa).</li>
-          <li>Total añadido: unas 566 kcal, 110 g de hidratos y 17 g de proteína, que dejan el día en unos 420 g de hidratos (7 g/kg).</li>
-        </ul>
-      </div>
-
-      <div class="panel"><h2>Cena del día antes de una salida larga o de una carrera</h2>
-        <p class="hint">Para la bici de más de 3 h y la víspera del 5K y del Half. Poca fibra y grasa baja.</p>
-        <ul class="read">
-          <li>130 g de arroz blanco, 200 g de boniato, 150 g de merluza, 10 g de aceite de oliva y 1 plátano pequeño (100 g de pulpa): 934 kcal, 161 g de hidratos y 39 g de proteína.</li>
-          <li>Alternativa: 150 g de pasta blanca con tomate, 100 g de pollo y 40 g de pan blanco.</li>
-          <li>Half de Sevilla (2 de mayo): la carga previa es la excepción y sube los hidratos a propósito. Viernes y sábado, 8-10 g/kg de hidratos (480-600 g) con el día muy alto más esta cena. Desayuno 3-4 h antes, con 60-120 g de hidratos (por ejemplo 80 g de avena con 1 plátano y 20 g de miel).</li>
-        </ul>
-      </div>
-
-      <div class="panel"><h2>Durante el entreno</h2>
-        <p class="hint">El gasto de cada día ya está dentro de su menú. Esta tabla es para ajustar si cambia la duración.</p>
-        <div class="tablewrap"><table><thead><tr><th>Duración</th><th>Por hora</th></tr></thead><tbody>
-          <tr><td><b>Hasta 75 min</b></td><td>Agua. Si es intenso, 20 g de hidratos a partir del minuto 30 (1 plátano pequeño de 100 g de pulpa).</td></tr>
-          <tr><td><b>75 min a 2,5 h</b></td><td>40-60 g de hidratos: 500 ml de isotónica al 6 % (30 g) y 20-30 g sólidos (1 plátano pequeño, o 3 dátiles de 30 g, o 30 g de dulce de membrillo).</td></tr>
-          <tr><td><b>Más de 2,5 h</b></td><td>60-80 g de hidratos: 500-600 ml de isotónica (30-36 g) y 30-45 g sólidos o geles. Practica esa cantidad en las bicis largas antes del Half.</td></tr>
-        </tbody></table></div>
-      </div>
-
-      <div class="panel"><h2>Equivalencias para variar</h2>
-        <ul class="read">
-          <li><b>Unos 70 g de hidratos:</b> 90 g de arroz o pasta en crudo, 400 g de patata, 350 g de boniato, 140 g de pan blanco, o 350 g de lentejas o garbanzos cocidos.</li>
-          <li><b>Unos 25 g de proteína:</b> 110 g de pechuga de pollo, 120 g de solomillo de cerdo, 150 g de merluza, 100 g de atún al natural en lata, 4 huevos pequeños, o 250 g de yogur griego 0 %.</li>
-          <li>Verduras: a voluntad en comida y cena, y cambia la que quieras.</li>
-          <li>Cada comida lleva 10 g de aceite de oliva virgen extra (una cucharada de postre), como en la pauta de Elías. El aceite de las tomas pequeñas va ya contado en el menú.</li>
-        </ul>
-      </div>
-
-      <div class="panel"><h2>Límites</h2>
-        <p class="hint">No soy dietista. Esta propuesta sale de tu peso y altura y de fórmulas generales, no de una valoración tuya, y no sé tu composición corporal, tus analíticas ni tu objetivo de peso. Tu pauta de Elías sigue siendo la referencia; enséñale esta antes de usarla y, si choca con lo suyo, manda su criterio.</p>
-      </div>
-    
-    </section>
   </main>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -380,7 +315,7 @@ textarea{min-height:64px;resize:vertical}
 "use strict";
 var MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 var RACE=new Date(2027,4,2), TARGET_PACE=100, TARGET_CSS=98;
-var DB={semanas:[],plan:[],ses:[],ser:[],css:[],act:[],rplan:[],rec:[]}, loaded=false, openRows={};
+var DB={semanas:[],plan:[],ses:[],ser:[],css:[],act:[],rplan:[],rec:[],resm:null}, loaded=false, openRows={};
 
 function $(s){return document.querySelector(s)}
 function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
@@ -427,7 +362,8 @@ function load(){
     css:"nat_tests_css?select=id,fecha,t400_s,t200_s,css_s,notas&order=fecha,id",
     act:"ent_actividades?select=id,fecha,deporte,nombre,distancia_m,duracion_s,desnivel_m,ritmo_s_km,vel_kmh,esfuerzo,fc_media,potencia_media&order=inicio,id&limit=5000",
     rplan:"ent_plan_carrera?select=semana,ini:fecha_inicio,fin:fecha_fin,fase,etiqueta,martes,viernes,domingo,km_plan,bici_txt,bici_h_plan&order=semana",
-    rec:"rec_diaria?select=fecha,puntuacion,duracion_min,necesidad_min,acostarse,levantarse,hrv_ms,hrv_noche_ms&order=fecha"};
+    rec:"rec_diaria?select=fecha,puntuacion,duracion_min,necesidad_min,acostarse,levantarse,hrv_ms,hrv_noche_ms&order=fecha",
+    resm:"resumen_actividad?select=creado,fecha,texto&order=creado.desc&limit=1"};
   var keys=Object.keys(Q);
   return Promise.all(keys.map(function(k){return run(Q[k])})).then(function(r){
     var o={};keys.forEach(function(k,i){o[k]=r[i]});
@@ -439,6 +375,7 @@ function load(){
     DB.act=o.act.map(function(a){return {id:+a.id,fecha:a.fecha,dep:a.deporte,nombre:a.nombre||"",d:num(a.distancia_m)||0,t:num(a.duracion_s)||0,des:num(a.desnivel_m)||0,pace:num(a.ritmo_s_km),vel:num(a.vel_kmh),fe:num(a.esfuerzo),fc:num(a.fc_media),w:num(a.potencia_media)}});
     DB.rplan=o.rplan.map(function(p){return {semana:+p.semana,ini:p.ini,fin:p.fin,fase:p.fase,etiqueta:p.etiqueta,martes:p.martes,viernes:p.viernes,domingo:p.domingo,km:num(p.km_plan)||0,bici:p.bici_txt,h:num(p.bici_h_plan)||0}});
     DB.rec=(o.rec||[]).map(function(r){return {fecha:r.fecha,p:num(r.puntuacion),d:num(r.duracion_min),n:num(r.necesidad_min),bed:r.acostarse,wake:r.levantarse,hrv:num(r.hrv_ms),hn:num(r.hrv_noche_ms)}});
+    DB.resm=(o.resm&&o.resm[0])||null;
     loaded=true;hideGate();window.__diarioAct=DB.act;window.dispatchEvent(new Event("diario-datos"));
     var n=new Date();$("#sync-t").textContent="Actualizado "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
     renderAll();
@@ -772,7 +709,7 @@ function saveCss(ev){ev.preventDefault();
     .then(function(){btn.disabled=false})}
 
 /* ---------- navegación y eventos ---------- */
-var VIEWS=["semana","resumen","carrera","bici","analisis","plan","alim","dieta"];
+var VIEWS=["semana","resumen","carrera","bici","analisis","plan","alim"];
 /* ---------- Análisis ---------- */
 function numChart(el,series,o){
   var pts=[];series.forEach(function(q){pts=pts.concat(q.pts)});
@@ -899,7 +836,13 @@ function renderVistazo(){
   card("Bici",sb,"Esta semana: "+hmn(bh*60)+(ph?" de "+hmn(ph*60):"")+".");
   var head=worst>=2?"al":worst===1?"":"ok";
   if(!key.length)key.push("Vas bien. Sigue el plan de la semana.");
-  el.innerHTML='<div class="rskey '+head+'"><h2>Lo más importante ahora</h2><ul>'+key.slice(0,2).map(function(k){return "<li>"+k+"</li>"}).join("")+'</ul></div><div class="rsgrid">'+cards.join("")+'</div><p class="hint" style="margin:0 0 4px">Abajo tienes el detalle de cada tema, por si quieres ver las gráficas.</p>';
+  var rm=DB.resm,rmh="";
+  if(rm&&rm.texto){var cd=new Date(rm.creado.replace(" ","T"));
+    var when=isNaN(cd)?fdate(rm.fecha):fdate(rm.fecha)+", "+String(cd.getHours()).padStart(2,"0")+":"+String(cd.getMinutes()).padStart(2,"0");
+    rmh='<p class="rsdate">Último resumen automático · '+esc(when)+'</p>'+String(rm.texto).split(/\n+/).filter(Boolean).map(function(t){return "<p>"+esc(t)+"</p>"}).join("");
+  }else rmh='<p>Todavía no hay resumen. Se crea solo cuando se importa una actividad nueva de Strava.</p>';
+  var keyl=key.filter(function(k){return k!=="Vas bien. Sigue el plan de la semana."});
+  el.innerHTML='<div class="rskey '+head+'"><h2>Lo más importante ahora</h2>'+rmh+(keyl.length?'<ul class="rsalerts">'+keyl.slice(0,2).map(function(k){return "<li>"+k+"</li>"}).join("")+'</ul>':'')+'</div><div class="rsgrid">'+cards.join("")+'</div><p class="hint" style="margin:0 0 4px">Abajo tienes el detalle de cada tema, por si quieres ver las gráficas.</p>';
 }
 function renderRecup(){
   var cs=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()},R=DB.rec.slice().sort(function(a,b){return a.fecha<b.fecha?-1:1});
