@@ -1010,7 +1010,7 @@ const RE=(tot,title,str)=>{
   return b};
 const rWEEKS={
  1:[RQ(6,`Serie principal: 6 × 1' a 4:25/km, rec 1'30" trotando suave`,`4:25/km · RPE 7`,`1'30"`),RE(7,`35' de rodaje suave`,`6 progresiones de 20"`),RE(8,`8 km de rodaje suave y continuo`)],
- 2:[RQ(7,`Serie principal: 8 × 1' a 4:20/km, rec 1' trotando suave`,`4:20/km · RPE 7`,`1'`),RE(5,`30' de rodaje suave`,`6 progresiones de 20"`),RE(8,`8 km de rodaje suave y continuo`)],
+ 2:[RQ(7,`Serie principal: 8 × 1' a 4:20/km, rec 1' trotando suave`,`4:20/km · RPE 7`,`1'`),RE(5,`30' de rodaje suave`,`6 progresiones de 20"`),RE(11,`11 km de rodaje suave y continuo`)],
  3:[RQ(8,`Serie principal: 6 × 2' a 4:20/km, rec 1'30" trotando suave`,`4:20/km · RPE 7`,`1'30"`),RE(7,`40' de rodaje suave`),RE(11,`11 km de rodaje suave y continuo`)],
  4:[RQ(6,`Serie principal: 5 × 1' a 4:15/km, rec 1'30" trotando suave`,`4:15/km · RPE 7-8`,`1'30"`),RE(6,`35' de rodaje suave`),RE(8,`8 km de rodaje suave y continuo`)],
  5:[RQ(9,`Serie principal: 4 × 1.000 m a 4:25/km, rec 90" trotando suave`,`4:25/km (4:25 por 1.000) · RPE 7`,`90"`),RQ(8,`Tempo: 20' continuos a 4:40/km`,`4:40/km · RPE 6-7`,`n/a`,'tt'),RE(11,`11 km de rodaje suave y continuo`)],
@@ -1028,7 +1028,7 @@ const rWEEKS={
 };
 const rNOTE={
   1:`El domingo 20 toca la bici larga de tu entrenador (3 h, 6×10' en Z3) y la tirada se pasa al lunes 21.`,
-  2:`Semana de ~29 km (el viernes baja a 30' y la tirada a 8 km para no subir de golpe). Lunes: carrera suave de 50' (entrenador) y gimnasio por la mañana, y natación A por la tarde. Martes: series y bici suave en Z2.`,
+  2:`Semana de ~27 km en 3 días de carrera (lunes, martes y domingo; el viernes se descansa y la tirada sube a 11 km). Lunes: carrera suave de 50' (entrenador) y gimnasio por la mañana, y natación A por la tarde. Martes: series y bici suave en Z2.`,
   3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. Corre las tres salidas igual (suave, por sensaciones y FC; con cuestas, no mires el ritmo). Natación solo si encuentras piscina.`,
   4:`Semana de descarga. Lunes 4 y martes 5 aún en Edimburgo: sin bici. Si no hay piscina el lunes, suma la natación A a la B. El miércoles 6 es de vuelta a casa.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
@@ -1089,12 +1089,20 @@ function blockHTML(b){
   const qt=typeof q==='number'?(u==='km'?fk(q)+' km':fm(q)+' m'):q;
   return '<div class="blk '+(b[0]==='t'&&b.length>5?'t':b[0])+'"><div class="t">'+b[1]+'</div><div class="s">Ritmo: '+b[3]+' · Descanso: '+b[4]+'</div><div class="m">'+qt+'</div></div>';
 }
+const pSec=t=>{const m=String(t).match(/(\d):(\d\d)(?:\s*-\s*(\d):(\d\d))?/);if(!m)return 330;const a=+m[1]*60+ +m[2];return m[3]?(a+(+m[3]*60+ +m[4]))/2:a};
+/* minutos corriendo (sin técnica, sin andar, sin estirar): km x ritmo de cada bloque; aproximado */
+function runMinB(b){if(b[5]!=='km'||typeof b[2]!=='number')return 0;
+  if(b[0]==='w'&&/andando/.test(b[1]))return 5;
+  let p=pSec(b[3]);if(b[0]==='q')p=(p+340)/2;
+  return b[2]*p/60}
+const runMinS=bl=>bl.reduce((a,b)=>a+runMinB(b),0);
+const hmin=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min'};
 function sessHTML(s,key){
   let tot=s.tot;
   if(!tot){
     const m=s.blocks.filter(b=>typeof b[2]==='number'&&(b[5]||'m')==='m').reduce((a,b)=>a+b[2],0);
     const k=s.blocks.filter(b=>typeof b[2]==='number'&&b[5]==='km').reduce((a,b)=>a+b[2],0);
-    tot=k?fk(k)+' km':fm(m)+' m';
+    tot=k?(s.kind==='run'?'≈ '+hmin(runMinS(s.blocks))+' · ':'')+fk(k)+' km':fm(m)+' m';
   }
   const sp=s.kind==='swim'?'Natacion':s.kind==='run'?'Carrera':(/^Fuerza/.test(s.name)?'Fuerza':'Bici');
   const chk=key?'<label class="chk"><input type="checkbox" class="done" data-k="'+key+'" data-sp="'+sp+'"> hecha</label>':'';
@@ -1168,12 +1176,14 @@ WEEKS.forEach(w=>{
     days[6][i]={name:"Bici larga del entrenador · Road variado 6×10' LT1",kind:'bike',tot:'3 h',blocks:[['b',`6 × (10' a 158 W en Z3 + 10' a 132 W en Z2)`,`3 h`,`158 W / 132 W`,`10' en Z2 entre bloques`]]};
     bikeMin+=180}}
   if(w.n===2&&run){
+    {const fi=days[4].findIndex(c=>c.kind==='run');if(fi>=0){days[4].splice(fi,1);run[1].forEach(b=>{if(b[5]==='km')runK-=b[2]});days[4].push(freeS(`Descanso de carrera. Tres días de carrera esta semana, con más volumen en cada uno.`))}}
     days[0].unshift(RU('Carrera · suave (entrenador)',[['e',`50' de rodaje suave, sustituye a la tirada del domingo 20`,9,`5:35-5:50 · FC Z2 (≤151)`,`n/a`,KM]]));
     runK+=9}
   /* viaje a Edimburgo del 1 al 6 de enero: sin bici */
   if(w.n===3){days[5]=[freeS(`Edimburgo: sin bici. Natación C solo si encuentras piscina; si no, paseo largo.`)];bikeMin-=(sat>=90?sat:0)}
   if(w.n===4){days[1]=days[1].filter(c=>c.kind!=='bike');bikeMin-=tue}
   if(!days[5].length)days[5].push(freeS(`Descanso.`));
+  const runMinW=days.reduce((a,cs)=>a+cs.filter(c=>c.kind==='run').reduce((x,c)=>x+runMinS(c.blocks),0),0);
   const bikeTxt='<b class="bk">'+hm(bikeMin)+'</b> bici';
   const tag=w.tag?'<span class="tag '+w.tag[0]+'">'+w.tag[1]+'</span>':(rTAG[w.n]?'<span class="tag camp">'+rTAG[w.n][1]+'</span>':'');
   const tag2=(w.tag&&rTAG[w.n])?'<span class="tag camp">'+rTAG[w.n][1]+'</span>':'';
@@ -1191,7 +1201,7 @@ WEEKS.forEach(w=>{
   const art=document.createElement('article');
   art.className='week'+(isCur?' cur':'');art.id='s'+w.n;
   art.innerHTML='<div class="wh"><h3>Semana '+w.n+'</h3><span class="dates">'+lbl(ini)+' - '+lbl(end)+'</span>'+tag+tag2+'<span class="fase">'+FASE(w.n)+'</span></div>'+
-   '<div class="wtot"><span><b class="sw">'+fm(swimM)+' m</b> natación</span>'+(run?'<span><b class="ru">'+fk(runK)+' km</b> carrera</span>':'<span>Sin plan de carrera</span>')+'<span>'+bikeTxt+'</span>'+'</div>'+note+'<div class="days">'+dayHTML+'</div>';
+   '<div class="wtot"><span><b class="sw">'+fm(swimM)+' m</b> natación</span>'+(run?'<span><b class="ru">'+fk(runK)+' km</b> carrera (≈ '+hmin(runMinW)+' corriendo)</span>':'<span>Sin plan de carrera</span>')+'<span>'+bikeTxt+'</span>'+'</div>'+note+'<div class="days">'+dayHTML+'</div>';
   cont.appendChild(art);
 });
 if(curWeek){ROOT.getElementById('nav'+curWeek).classList.add('cur','now');
