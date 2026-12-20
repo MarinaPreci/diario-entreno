@@ -1117,7 +1117,7 @@ const rWEEKS={
 };
 const rNOTE={
   1:`El domingo 20 toca la bici larga de tu entrenador (3 h, 6×10' en Z3) y la tirada se pasa al lunes 21.`,
-  2:`Semana de ~27 km en 3 días de carrera (lunes, martes y domingo; el viernes se descansa y la tirada sube a 11 km). Lunes: carrera suave de 50' (entrenador) y gimnasio por la mañana, y natación A por la tarde. Martes: series y bici suave en Z2.`,
+  2:`Semana de ~27 km en 3 días de carrera (lunes, martes y domingo; el viernes se descansa y la tirada sube a 11 km). Lunes: carrera suave de 50' (entrenador) y gimnasio por la mañana, y natación A por la tarde. Martes: series y bici suave en Z2. Viernes 25: bici suave de 1 h en Z2, sin correr.`,
   3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. El viernes 1 es la tirada larga (11 km suaves, por sensaciones y FC; con cuestas, no mires el ritmo) porque el sábado 2 y el domingo 3 se descansa.`,
   4:`Semana de descarga. El lunes 4 se descansa. El martes 5 y el miércoles 6, en Edimburgo, solo se corre: series el martes y rodaje suave el miércoles. La natación A pasa al jueves 7, y la B y la fuerza al viernes 8, para no recortar natación. El viernes no se corre: tres carreras esta semana.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
@@ -1265,7 +1265,7 @@ WEEKS.forEach(w=>{
     days[6][i]={name:"Bici larga del entrenador · Road variado 6×10' LT1",kind:'bike',tot:'3 h',blocks:[['b',`6 × (10' a 158 W en Z3 + 10' a 132 W en Z2)`,`3 h`,`158 W / 132 W`,`10' en Z2 entre bloques`]]};
     bikeMin+=180}}
   if(w.n===2&&run){
-    {const fi=days[4].findIndex(c=>c.kind==='run');if(fi>=0){days[4].splice(fi,1);run[1].forEach(b=>{if(b[5]==='km')runK-=b[2]});days[4].push(freeS(`Descanso de carrera. Tres días de carrera esta semana, con más volumen en cada uno.`))}}
+    {const fi=days[4].findIndex(c=>c.kind==='run');if(fi>=0){days[4].splice(fi,1);run[1].forEach(b=>{if(b[5]==='km')runK-=b[2]});days[4].push(tueBike(60,false));bikeMin+=60}}
     days[0].unshift(RU('Carrera · suave (entrenador)',[['e',`50' de rodaje suave, sustituye a la tirada del domingo 20`,9,`5:35-5:50 · FC Z2 (≤151)`,`n/a`,KM]]));
     runK+=9}
   /* viaje a Edimburgo del 1 al 6 de enero: sin bici */
