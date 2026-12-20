@@ -1118,8 +1118,8 @@ const rWEEKS={
 const rNOTE={
   1:`El domingo 20 toca la bici larga de tu entrenador (3 h, 6×10' en Z3) y la tirada se pasa al lunes 21.`,
   2:`Semana de ~27 km en 3 días de carrera (lunes, martes y domingo; el viernes se descansa y la tirada sube a 11 km). Lunes: carrera suave de 50' (entrenador) y gimnasio por la mañana, y natación A por la tarde. Martes: series y bici suave en Z2.`,
-  3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. Corre las tres salidas igual (suave, por sensaciones y FC; con cuestas, no mires el ritmo). Natación solo si encuentras piscina.`,
-  4:`Semana de descarga. Lunes 4 y martes 5 aún en Edimburgo: sin bici. Si no hay piscina el lunes, suma la natación A a la B. El miércoles 6 es de vuelta a casa.`,
+  3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. El viernes 1 es la tirada larga (11 km suaves, por sensaciones y FC; con cuestas, no mires el ritmo) porque el sábado 2 y el domingo 3 se descansa.`,
+  4:`Semana de descarga. El lunes 4 se descansa. El martes 5 y el miércoles 6, en Edimburgo, solo se corre: series el martes y rodaje suave el miércoles. La natación A pasa al jueves 7, y la B y la fuerza al viernes 8, para no recortar natación. El viernes no se corre: tres carreras esta semana.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
   14:`Semana de la carrera: bici de montaña corta y sin riesgos; el sábado, descanso total o 15' de trote con 4 progresiones.`};
 const rTAG={};
@@ -1269,8 +1269,14 @@ WEEKS.forEach(w=>{
     days[0].unshift(RU('Carrera · suave (entrenador)',[['e',`50' de rodaje suave, sustituye a la tirada del domingo 20`,9,`5:35-5:50 · FC Z2 (≤151)`,`n/a`,KM]]));
     runK+=9}
   /* viaje a Edimburgo del 1 al 6 de enero: sin bici */
-  if(w.n===3){days[5]=[freeS(`Edimburgo: sin bici. Natación C solo si encuentras piscina; si no, paseo largo.`)];bikeMin-=(sat>=90?sat:0)}
-  if(w.n===4){days[1]=days[1].filter(c=>c.kind!=='bike');bikeMin-=tue}
+  const kmOf=bl=>bl.reduce((a,b)=>a+(b[5]==='km'?b[2]:0),0);
+  if(w.n===3){days[5]=[freeS(`Descanso. Edimburgo.`)];bikeMin-=(sat>=90?sat:0);
+    if(run){days[4]=days[4].filter(c=>c.kind!=='run');days[6]=days[6].filter(c=>c.kind!=='run');
+      const lg=RE(11,`11 km de rodaje suave y continuo`);days[4].push(RU('Carrera · tirada larga',lg));
+      runK+=kmOf(lg)-kmOf(run[1])-kmOf(run[2]);days[6].push(freeS(`Descanso. Edimburgo.`))}}
+  if(w.n===4){days[1]=days[1].filter(c=>c.kind!=='bike');bikeMin-=tue;
+    if(run){const swA=days[0].find(c=>c.kind==='swim'),st=days[0].find(c=>c.kind==='bike'),swB=days[2].find(c=>c.kind==='swim'),rn=days[4].find(c=>c.kind==='run');
+      days[0]=[freeS(`Descanso. Edimburgo.`)];days[2]=rn?[rn]:[];days[3].push(swA);days[4]=[swB,st].filter(Boolean)}}
   if(!days[5].length)days[5].push(freeS(`Descanso.`));
   const runMinW=days.reduce((a,cs)=>a+cs.filter(c=>c.kind==='run').reduce((x,c)=>x+runMinS(c.blocks),0),0);
   const bikeTxt='<b class="bk">'+hm(bikeMin)+'</b> bici';
