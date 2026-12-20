@@ -1084,6 +1084,8 @@ const rWEEKS={
    [['w',`Calentamiento: 15' trote suave + movilidad dinámica`,2.5,`5:40-6:00`,`n/a`,KM],['t',`4 progresiones de 20" y 2' de pausa antes de la salida`,`≈ 5 min`,`soltando`,`andando`],['q',`CARRERA: 5K objetivo 21:15, primer km a 4:17`,5,`4:15/km (21:15)`,`n/a`,KM],['c',`Trote muy suave 5' + estiramientos`,`10 min`,`suave`,`n/a`]]]
 };
 const rNOTE={
+  1:`El domingo 20 toca la bici larga de tu entrenador (3 h, 6×10' en Z3) y la tirada se pasa al lunes 21.`,
+  2:`Lunes: carrera suave de 50' (entrenador) y gimnasio. La natación A pasa al martes por la tarde, después de las series, y ese día no hay bici.`,
   3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. Corre las tres salidas igual (suave, por sensaciones y FC; con cuestas, no mires el ritmo). Natación solo si encuentras piscina.`,
   4:`Semana de descarga. Lunes 4 y martes 5 aún en Edimburgo: sin bici. Si no hay piscina el lunes, suma la natación A a la B. El miércoles 6 es de vuelta a casa.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
@@ -1212,6 +1214,16 @@ WEEKS.forEach(w=>{
       bikeMin+=60;
     }
   }
+  /* cambios por el plan de bici del entrenador (20-21 dic) */
+  if(w.n===1&&run){const i=days[6].findIndex(c=>c.kind==='run');if(i>=0){
+    run[2].forEach(b=>{if(b[5]==='km')runK-=b[2]});
+    days[6][i]={name:"Bici larga del entrenador · Road variado 6×10' LT1",kind:'bike',tot:'3 h',blocks:[['b',`6 × (10' a 158 W en Z3 + 10' a 132 W en Z2)`,`3 h`,`158 W / 132 W`,`10' en Z2 entre bloques`]]};
+    bikeMin+=180}}
+  if(w.n===2&&run){
+    const sw=days[0].find(c=>c.kind==='swim');
+    if(sw){days[0]=days[0].filter(c=>c!==sw);days[1]=days[1].filter(c=>c.kind!=='bike');days[1].push(sw);bikeMin-=tue}
+    days[0].unshift(RU('Carrera · suave (entrenador)',[['e',`50' de rodaje suave, sustituye a la tirada del domingo 20`,9,`5:35-5:50 · FC Z2 (≤151)`,`n/a`,KM]]));
+    runK+=9}
   /* viaje a Edimburgo del 1 al 6 de enero: sin bici */
   if(w.n===3){days[5]=[freeS(`Edimburgo: sin bici. Natación C solo si encuentras piscina; si no, paseo largo.`)];bikeMin-=(sat>=90?sat:0)}
   if(w.n===4){days[1]=days[1].filter(c=>c.kind!=='bike');bikeMin-=tue}
