@@ -1121,7 +1121,13 @@ const rNOTE={
   3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. El viernes 1 es la tirada larga (11 km suaves, por sensaciones y FC; con cuestas, no mires el ritmo) porque el sábado 2 y el domingo 3 se descansa.`,
   4:`Semana de descarga. El lunes 4 se descansa. El martes 5 y el miércoles 6, en Edimburgo, solo se corre: series el martes y rodaje suave el miércoles. La natación A pasa al jueves 7, y la B y la fuerza al viernes 8, para no recortar natación. El viernes no se corre: tres carreras esta semana.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
-  14:`Semana de la carrera: bici de montaña corta y sin riesgos; el sábado, descanso total o 15' de trote con 4 progresiones.`};
+  14:`Semana de la carrera: bici de montaña corta y sin riesgos; el sábado, descanso total o 15' de trote con 4 progresiones.`,
+  15:`Primera semana tras el 5K: pasas de la velocidad al half. El ritmo de half (5:00/km, FC 152-160) es una estimación: ajústalo con tus sensaciones. El sábado, bici larga de 4 h 30 con 3 × 15' a ritmo de prueba (150-160 W, 75-80 % de tu FTP). Si tu entrenador pone otra salida larga, manda la suya.`,
+  16:`Descarga. Todo suave y sin bloques de intensidad: el sábado, 3 h en Z2.`,
+  17:`Último simulacro de natación. El sábado, ensayo de la prueba: 3 h de bici con 2 × 30' a ritmo de prueba y 25' corriendo justo después (brick). El viernes no se corre.`,
+  18:`La semana más larga: sábado, 5 h de bici; domingo, tirada de 15 km con las piernas cargadas, como en la prueba. Después, a afinar.`,
+  19:`Afinado: menos volumen con la intensidad de prueba. El sábado, 2 h 30 de bici con 3 × 10' a ritmo de prueba y 15' de carrera después.`,
+  20:`Semana de la prueba: movimiento suave y nada nuevo. El sábado, activación corta (20' de bici y 10' de trote), preparar el material y dormir bien.`};
 const rTAG={};
 const BIKE_H=[6,7,8,5,8,9,10,6,10,11,12,7,9,2.5];
 
@@ -1201,6 +1207,30 @@ const freeS=(t,name)=>({kind:'free',name:name||'Libre',blocks:[],free:t});
 const SW=(name,blocks)=>({kind:'swim',name,blocks});
 const RU=(name,blocks)=>({kind:'run',name,blocks});
 
+/* ---------- semanas 15-20: half triatlón (bici larga, ritmo de half, brick) ---------- */
+const Zc=m=>['b',`Z2 continuo ${m}'`,`${m} min`,`111-150 W · 85-95 rpm`,`n/a`];
+const RP=(n,m,r)=>['b',`${n} × ${m}' a ritmo de prueba, rec ${r}' en Z2`,`${n*m+(n-1)*r} min`,`150-160 W (75-80 % FTP)`,`${r}'`];
+const bikeL=(name,min,blocks)=>({name,kind:'bike',tot:hm(min),blocks:[['w',`Calentamiento: 15' progresivo hasta Z2`,`15 min`,`< 111 W`,`n/a`],...blocks,['c',`Vuelta a la calma: 10' muy suave`,`10 min`,`< 111 W`,`n/a`]]});
+const brick=(km,txt)=>[['e',`Cambio de zapatillas en menos de 2'. ${txt}`,km,`5:00-5:10 · FC 152-160 (Z3 baja)`,`n/a`,KM],['c',`Final: 5' andando`,`5 min`,`suave`,`n/a`]];
+const HALF=`5:00/km · RPE 6 · FC 152-160`;
+const POST={
+ 15:{tue:['Carrera · suave',RE(8,`8 km de rodaje suave de recuperación tras el 5K`)],thu:[120,true,false],
+     fri:['Carrera · ritmo de half',RQ(8,`2 × 10' a ritmo de half (5:00/km), rec 3' trotando suave`,HALF,`3'`,'tt')],
+     sat:[270,bikeL('Bici larga',270,[Zc(90),RP(3,15,10),Zc(90)])],sun:['Carrera · tirada larga',RE(14,`14 km de rodaje suave y continuo`)]},
+ 16:{tue:['Carrera · suave',RE(6,`30' de rodaje suave`,`4 progresiones de 20"`)],thu:[90,false,true],
+     fri:['Carrera · suave',RE(6,`6 km de rodaje suave`)],
+     sat:[180,bikeL('Bici larga (descarga)',180,[Zc(155)])],sun:['Carrera · tirada larga',RE(10,`10 km de rodaje suave y continuo`)]},
+ 17:{tue:['Carrera · ritmo de half',RQ(10.5,`3 × 10' a ritmo de half (5:00/km), rec 3' trotando suave`,HALF,`3'`,'tt')],thu:[105,false,false],
+     fri:null,sat:[180,bikeL('Bici de ensayo (brick)',180,[Zc(30),RP(2,30,10),Zc(55)])],satRun:['Carrera tras la bici (brick)',brick(5,`5 km a ritmo de half (5:00-5:10)`)],
+     sun:['Carrera · tirada larga',RE(10,`10 km de rodaje suave y continuo`)]},
+ 18:{tue:['Carrera · ritmo de half',RQ(10,`2 × 15' a ritmo de half (5:00/km), rec 3' trotando suave`,HALF,`3'`,'tt')],thu:[120,true,false],
+     fri:['Carrera · suave',RE(7,`7 km de rodaje suave`)],
+     sat:[300,bikeL('Bici larga',300,[Zc(100),RP(3,20,10),Zc(95)])],sun:['Carrera · tirada larga',RE(15,`15 km de rodaje suave y continuo`)]},
+ 19:{tue:['Carrera · ritmo de half',RQ(7.5,`4 × 4' a ritmo de half (5:00/km), rec 2' trotando suave`,HALF,`2'`,'tt')],thu:[90,false,true],
+     fri:null,sat:[150,bikeL('Bici de ensayo (brick)',150,[Zc(45),RP(3,10,5),Zc(40)])],satRun:['Carrera tras la bici (brick)',brick(3,`3 km a ritmo de half (5:00-5:10)`)],
+     sun:['Carrera · suave',RE(8,`8 km de rodaje suave`)]}
+};
+const kmOfCards=days=>days.reduce((a,cs)=>a+cs.filter(c=>c.kind==='run').reduce((x,c)=>x+c.blocks.reduce((y,b)=>y+(b[5]==='km'&&typeof b[2]==='number'?b[2]:0),0),0),0);
 const nav=ROOT.getElementById('weeknav');
 const cont=ROOT.getElementById('weeks');
 const now=new Date();const todayKey=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
@@ -1277,6 +1307,18 @@ WEEKS.forEach(w=>{
   if(w.n===4){days[1]=days[1].filter(c=>c.kind!=='bike');bikeMin-=tue;
     if(run){const swA=days[0].find(c=>c.kind==='swim'),st=days[0].find(c=>c.kind==='bike'),swB=days[2].find(c=>c.kind==='swim'),rn=days[4].find(c=>c.kind==='run');
       days[0]=[freeS(`Descanso. Edimburgo.`)];days[2]=rn?[rn]:[];days[3].push(swA);days[4]=[swB,st].filter(Boolean)}}
+  if(w.n>=15&&w.n<=19){const P=POST[w.n];const swC=days[5].find(c=>c.kind==='swim');
+    days[1]=[RU(P.tue[0],P.tue[1]),tueBike(60,true)];
+    days[3]=[mtb(P.thu[0],P.thu[1],P.thu[2])];
+    days[4]=P.fri?[RU(P.fri[0],P.fri[1])]:[freeS(`Sin carrera. Descanso o natación suave.`)];
+    days[5]=[swC,P.sat[1]].filter(Boolean);if(P.satRun)days[5].push(RU(P.satRun[0],P.satRun[1]));
+    days[6]=[RU(P.sun[0],P.sun[1])];
+    bikeMin=60+P.thu[0]+P.sat[0];runK=kmOfCards(days)}
+  if(w.n===20){
+    days[1]=[RU('Carrera · suave',RE(5,`25' de rodaje suave`,`4 progresiones de 20"`)),tueBike(30,true)];
+    days[5].push({name:'Activación (bici)',kind:'bike',tot:'20 min',blocks:[['b',`20' en Z2 con 3 × 1' a ritmo de prueba (150-160 W), rec 2' suave`,`20 min`,`111-160 W`,`n/a`]]});
+    days[5].push(RU('Activación (carrera)',[['e',`10' de trote muy suave, sin forzar`,2,`5:40-6:00 · FC Z1-Z2`,`n/a`,KM]]));
+    bikeMin+=20;runK=kmOfCards(days)}
   if(!days[5].length)days[5].push(freeS(`Descanso.`));
   const runMinW=days.reduce((a,cs)=>a+cs.filter(c=>c.kind==='run').reduce((x,c)=>x+runMinS(c.blocks),0),0);
   const bikeTxt='<b class="bk">'+hm(bikeMin)+'</b> bici';
@@ -1292,11 +1334,11 @@ WEEKS.forEach(w=>{
     }).join('');
     return '<div class="day'+(isT?' today':'')+'" data-kinds="'+kinds+'"><div class="dn">'+DOW[i]+' '+lbl(d)+(isT?' · hoy':'')+'</div>'+inner+'</div>';
   }).join('');
-  const note=(w.n<=14&&rNOTE[w.n])?'<p class="wnote">'+rNOTE[w.n]+'</p>':'';
+  const note=(rNOTE[w.n])?'<p class="wnote">'+rNOTE[w.n]+'</p>':'';
   const art=document.createElement('article');
   art.className='week'+(isCur?' cur':'');art.id='s'+w.n;
   art.innerHTML='<div class="wh"><h3>Semana '+w.n+'</h3><span class="dates">'+lbl(ini)+' - '+lbl(end)+'</span>'+tag+tag2+'<span class="fase">'+FASE(w.n)+'</span></div>'+
-   '<div class="wtot"><span><b class="sw">'+fm(swimM)+' m</b> natación</span>'+(run?'<span><b class="ru">'+fk(runK)+' km</b> carrera (≈ '+hmin(runMinW)+' corriendo)</span>':'<span>Sin plan de carrera</span>')+'<span>'+bikeTxt+'</span>'+'</div>'+note+'<div class="days">'+dayHTML+'</div>';
+   '<div class="wtot"><span><b class="sw">'+fm(swimM)+' m</b> natación</span>'+(run||runK>0?'<span><b class="ru">'+fk(runK)+' km</b> carrera (≈ '+hmin(runMinW)+' corriendo)</span>':'<span>Sin plan de carrera</span>')+'<span>'+bikeTxt+'</span>'+'</div>'+note+'<div class="days">'+dayHTML+'</div>';
   cont.appendChild(art);
 });
 if(curWeek){ROOT.getElementById('nav'+curWeek).classList.add('cur','now');
