@@ -1088,14 +1088,14 @@ const rTEC=['t',`Técnica de carrera: 2 × (skipping, talones al glúteo, zancad
 const rCD=['c',`Vuelta a la calma: 8' trote muy suave`,1.5,`5:40-6:00`,`n/a`,KM];
 const rST=['c',`Estiramientos suaves 5': gemelo, cuádriceps, isquios, cadera`,`5 min`,`sin rebotes`,`n/a`];
 const f1=x=>+x.toFixed(1);
-/* serie de calidad completa: calentamiento + técnica + principal + vuelta + estiramientos */
-const RQ=(tot,title,pace,rest,cls='q')=>[rWU,rTEC,[cls,title,f1(tot-3.5),pace,rest,KM],rCD,rST];
+/* serie de calidad completa: calentamiento + principal + vuelta */
+const RQ=(tot,title,pace,rest,cls='q')=>[rWU,[cls,title,f1(tot-3.5),pace,rest,KM],rCD];
 /* rodaje suave, con o sin progresiones */
 const RE=(tot,title,str)=>{
   const b=[['w',`Inicio: 5' andando rápido + 5' trote muy suave (FC < 122)`,1,`5:50-6:10`,`n/a`,KM],
     ['e',title,f1(tot-1-(str?0.5:0)),`5:15-5:50 · FC Z2 (122-151) · hablando con comodidad`,`n/a`,KM]];
   if(str)b.push(['s',str,0.5,`rápido y suelto, ~4:05/km`,`vuelta andando`,KM]);
-  b.push(['c',`Final: 5' andando + estiramientos 5'`,`10 min`,`suave`,`n/a`]);
+  b.push(['c',`Final: 5' andando`,`5 min`,`suave`,`n/a`]);
   return b};
 const rWEEKS={
  1:[RQ(6,`Serie principal: 6 × 1' a 4:25/km, rec 1'30" trotando suave`,`4:25/km · RPE 7`,`1'30"`),RE(7,`35' de rodaje suave`,`6 progresiones de 20"`),RE(8,`8 km de rodaje suave y continuo`)],
@@ -1105,7 +1105,7 @@ const rWEEKS={
  5:[RQ(9,`Serie principal: 4 × 1.000 m a 4:25/km, rec 90" trotando suave`,`4:25/km (4:25 por 1.000) · RPE 7`,`90"`),RQ(8,`Tempo: 20' continuos a 4:40/km`,`4:40/km · RPE 6-7`,`n/a`,'tt'),RE(11,`11 km de rodaje suave y continuo`)],
  6:[RQ(10,`Serie principal: 5 × 1.000 m a 4:22/km, rec 90" trotando suave`,`4:22/km · RPE 7`,`90"`),RQ(9,`Tempo: 25' continuos a 4:38/km`,`4:38/km · RPE 6-7`,`n/a`,'tt'),RE(12,`12 km de rodaje suave y continuo`)],
  7:[RQ(11,`Serie principal: 6 × 1.000 m a 4:20/km, rec 90" trotando suave`,`4:20/km · RPE 7-8`,`90"`),RQ(11,`Tempo: 2 × 15' a 4:36/km, rec 3' trotando suave`,`4:36/km · RPE 7`,`3'`,'tt'),
-   [['w',`Inicio: 5' andando rápido + 5' trote muy suave (FC < 122)`,1,`5:50-6:10`,`n/a`,KM],['e',`8 km de rodaje suave`,8,`5:15-5:50 · FC Z2`,`n/a`,KM],['m',`Últimos 3 km a 4:50/km (progresivo, sin forzar)`,3,`4:50/km`,`n/a`,KM],['c',`Final: 5' andando + estiramientos 5'`,`10 min`,`suave`,`n/a`]]],
+   [['w',`Inicio: 5' andando rápido + 5' trote muy suave (FC < 122)`,1,`5:50-6:10`,`n/a`,KM],['e',`8 km de rodaje suave`,8,`5:15-5:50 · FC Z2`,`n/a`,KM],['m',`Últimos 3 km a 4:50/km (progresivo, sin forzar)`,3,`4:50/km`,`n/a`,KM],['c',`Final: 5' andando`,`5 min`,`suave`,`n/a`]]],
  8:[RQ(8,`Serie principal: 4 × 1.000 m a 4:20/km, rec 90" trotando suave`,`4:20/km · RPE 7`,`90"`),RE(7,`30' de rodaje suave`,`6 progresiones de 20"`),RE(9,`9 km de rodaje suave y continuo`)],
  9:[RQ(11,`Serie principal: 5 × 1.000 m a 4:15/km, rec 90" trotando suave`,`4:15/km · RPE 8`,`90"`),RQ(10,`Tempo: 3 × 10' a 4:34/km, rec 2' trotando suave. Alternativa: control de 3 km a tope (menos de 13:00 = en objetivo)`,`4:34/km · RPE 7`,`2'`,'tt'),RE(13,`13 km de rodaje suave y continuo`)],
  10:[RQ(10,`Serie principal: 6 × 800 m en 3:18 (4:08/km), rec 75" trotando suave`,`4:08/km · RPE 8`,`75"`),RQ(10,`Tempo: 30' continuos a 4:32/km`,`4:32/km · RPE 7`,`n/a`,'tt'),RE(14,`14 km de rodaje suave y continuo`)],
@@ -1113,7 +1113,7 @@ const rWEEKS={
  12:[RQ(8,`Serie principal: 6 × 400 m en 1:40 (4:10/km), rec 1' trotando suave`,`4:10/km · RPE 8`,`1'`),RE(7,`30' de rodaje suave`,`6 progresiones de 20"`),RE(10,`10 km de rodaje suave y continuo`)],
  13:[RQ(10,`Serie principal: 3 × 1.600 m en 6:48 (4:15/km), rec 2'30" trotando suave`,`4:15/km · RPE 8`,`2'30"`),RE(5,`25' de rodaje suave`,`4 progresiones de 20"`),RE(10,`10 km de rodaje suave y continuo`)],
  14:[RQ(8,`Serie principal: 3 × 1.000 m a 4:15/km, rec 2' trotando suave`,`4:15/km · RPE 7-8`,`2'`),RE(4.5,`20' de rodaje suave`,`4 progresiones de 20"`),
-   [['w',`Calentamiento: 15' trote suave + movilidad dinámica`,2.5,`5:40-6:00`,`n/a`,KM],['t',`4 progresiones de 20" y 2' de pausa antes de la salida`,`≈ 5 min`,`soltando`,`andando`],['q',`CARRERA: 5K objetivo 21:15, primer km a 4:17`,5,`4:15/km (21:15)`,`n/a`,KM],['c',`Trote muy suave 5' + estiramientos`,`10 min`,`suave`,`n/a`]]]
+   [['w',`Calentamiento: 15' trote suave + movilidad dinámica`,2.5,`5:40-6:00`,`n/a`,KM],['t',`4 progresiones de 20" y 2' de pausa antes de la salida`,`≈ 5 min`,`soltando`,`andando`],['q',`CARRERA: 5K objetivo 21:15, primer km a 4:17`,5,`4:15/km (21:15)`,`n/a`,KM],['c',`Trote muy suave 5'`,`5 min`,`suave`,`n/a`]]]
 };
 const rNOTE={
   1:`El domingo 20 toca la bici larga de tu entrenador (3 h, 6×10' en Z3) y la tirada se pasa al lunes 21.`,
