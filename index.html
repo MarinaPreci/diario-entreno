@@ -1028,7 +1028,7 @@ const rWEEKS={
 };
 const rNOTE={
   1:`El domingo 20 toca la bici larga de tu entrenador (3 h, 6×10' en Z3) y la tirada se pasa al lunes 21.`,
-  2:`Semana de ~29 km (el viernes baja a 30' y la tirada a 8 km para no subir de golpe). Lunes: carrera suave de 50' (entrenador) y gimnasio. La natación A pasa al martes por la tarde, después de las series, y ese día no hay bici.`,
+  2:`Semana de ~29 km (el viernes baja a 30' y la tirada a 8 km para no subir de golpe). Lunes: carrera suave de 50' (entrenador) y gimnasio por la mañana, y natación A por la tarde. Martes: series y bici suave en Z2.`,
   3:`Del 1 al 6 de enero estás en Edimburgo: sin bici. Corre las tres salidas igual (suave, por sensaciones y FC; con cuestas, no mires el ritmo). Natación solo si encuentras piscina.`,
   4:`Semana de descarga. Lunes 4 y martes 5 aún en Edimburgo: sin bici. Si no hay piscina el lunes, suma la natación A a la B. El miércoles 6 es de vuelta a casa.`,
   9:`El viernes puedes sustituir el tempo por un control de 3 km a tope.`,
@@ -1168,8 +1168,6 @@ WEEKS.forEach(w=>{
     days[6][i]={name:"Bici larga del entrenador · Road variado 6×10' LT1",kind:'bike',tot:'3 h',blocks:[['b',`6 × (10' a 158 W en Z3 + 10' a 132 W en Z2)`,`3 h`,`158 W / 132 W`,`10' en Z2 entre bloques`]]};
     bikeMin+=180}}
   if(w.n===2&&run){
-    const sw=days[0].find(c=>c.kind==='swim');
-    if(sw){days[0]=days[0].filter(c=>c!==sw);days[1]=days[1].filter(c=>c.kind!=='bike');days[1].push(sw);bikeMin-=tue}
     days[0].unshift(RU('Carrera · suave (entrenador)',[['e',`50' de rodaje suave, sustituye a la tirada del domingo 20`,9,`5:35-5:50 · FC Z2 (≤151)`,`n/a`,KM]]));
     runK+=9}
   /* viaje a Edimburgo del 1 al 6 de enero: sin bici */
